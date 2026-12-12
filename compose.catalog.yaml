@@ -1,0 +1,8 @@
+# Explicit opt-in. Bind the selected snapshot's real materials directory.
+# After activation/rollback RECREATE the materials container to pick up the new bind mount.
+services:
+  materials:
+    environment:
+      MATERIALS_DIR: /catalog-materials
+    volumes:
+      - ./catalog-snapshots/current/data/materials:/catalog-materials:ro

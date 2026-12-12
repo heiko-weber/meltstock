@@ -1,0 +1,7 @@
+services:
+  materials:
+    environment:
+      MATERIALS_DIR: /data/materials
+    volumes:
+      - materials_data:/data
+      - ./material-import:/import:ro

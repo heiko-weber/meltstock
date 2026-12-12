@@ -1,0 +1,126 @@
+# ==========================================
+# meltstock - Git Ignore
+# ==========================================
+
+# ------------------------------------------
+# Operating systems and editors
+# ------------------------------------------
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# ------------------------------------------
+# Go
+# ------------------------------------------
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.out
+coverage.html
+coverage/
+bin/
+build/
+dist/
+
+# ------------------------------------------
+# Python
+# ------------------------------------------
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# ------------------------------------------
+# Docker and local configuration
+# ------------------------------------------
+.env
+.env.*
+!.env.example
+
+docker-data/
+volumes/
+tmp/
+temp/
+
+# ------------------------------------------
+# OpenPrintTag repositories
+# ------------------------------------------
+reference/
+
+# ------------------------------------------
+# Downloaded catalog snapshots
+# ------------------------------------------
+catalog-snapshots/
+
+# ------------------------------------------
+# Material imports and exports
+# ------------------------------------------
+material-import/
+material-import-preview.json
+material-identities-report.json
+material-uuid-index.json
+material-uuid-index-filtered.json
+
+# ------------------------------------------
+# Generated reports
+# ------------------------------------------
+*-audit.json
+*-review.json
+*-review.md
+*-dryrun.json
+*-report.json
+
+# ------------------------------------------
+# NFC backups and diagnostics
+# ------------------------------------------
+backups/
+diagnostics/
+*.bin
+
+# ------------------------------------------
+# SQLite databases
+# ------------------------------------------
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# ------------------------------------------
+# Logs
+# ------------------------------------------
+*.log
+logs/
+
+# ------------------------------------------
+# Secrets and certificates
+# ------------------------------------------
+*.pem
+*.key
+*.p12
+*.pfx
+
+# ------------------------------------------
+# Temporary archives
+# ------------------------------------------
+*.tar.gz
+*.zip
+
+# Generated UUID indexes
+material-uuid-index-*.json
+
+# Local backups
+*.bak
+*.before-*

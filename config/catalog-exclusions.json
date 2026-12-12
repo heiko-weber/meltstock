@@ -1,0 +1,14 @@
+{
+  "format": "meltstock-catalog-exclusions-v1",
+  "rules": [
+    {
+      "entity": "materials",
+      "uuid": "f8440111-55c0-55b7-8009-f70292f1bfbf",
+      "path": "materials/fiberlogy/fiberlogy-pctgcf-black.yaml",
+      "slug": "fiberlogy-pctgcf-black",
+      "action": "exclude_from_active_index",
+      "reason": "Conflicting duplicate UUID; this variant omits density, print/bed/drying parameters and contains_carbon tag. Pending upstream review.",
+      "upstream_issue": null
+    }
+  ]
+}

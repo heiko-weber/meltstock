@@ -1,0 +1,8 @@
+services:
+  materials:
+    environment:
+      MATERIALS_UUID_INDEX: /catalog-index/material-uuid-index-rosa3d-cleaned.json
+      MATERIALS_CATALOG_ROOT: /catalog/current/data
+    volumes:
+      - ./catalog-snapshots:/catalog:ro
+      - ./material-uuid-index-rosa3d-cleaned.json:/catalog-index/material-uuid-index-rosa3d-cleaned.json:ro

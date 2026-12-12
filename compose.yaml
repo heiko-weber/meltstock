@@ -1,0 +1,47 @@
+name: meltstock
+services:
+  web:
+    build:
+      context: .
+      args:
+        SERVICE: web
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      MATERIALS_URL: http://materials:8081
+      INVENTORY_URL: http://inventory:8082
+    depends_on:
+      materials:
+        condition: service_healthy
+      inventory:
+        condition: service_healthy
+    restart: unless-stopped
+  materials:
+    build:
+      context: .
+      args:
+        SERVICE: materials
+    volumes:
+      - materials_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8081/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+  inventory:
+    build:
+      context: .
+      args:
+        SERVICE: inventory
+    volumes:
+      - inventory_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8082/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+volumes:
+  materials_data:
+  inventory_data:
