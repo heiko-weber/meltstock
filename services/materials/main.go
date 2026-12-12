@@ -127,6 +127,8 @@ func router(root string) http.Handler {
 		_, _ = w.Write(data)
 	})
 	addUUIDRoutes(mux, os.Getenv("MATERIALS_UUID_INDEX"), os.Getenv("MATERIALS_CATALOG_ROOT"))
+	addSearchRoutes(mux, searchIndexPath())
+	addMaterialDetails(mux, os.Getenv("MATERIALS_DETAILS_INDEX"))
 	return mux
 }
 func main() {

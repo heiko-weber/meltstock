@@ -124,3 +124,17 @@ material-uuid-index-*.json
 # Local backups
 *.bak
 *.before-*
+
+# Generated material indexes
+material-uuid-index-*.json
+material-search-*.json
+material-details-*.json
+
+# Generated QA reports
+material-*-report.json
+
+# Local screenshots
+Bildschirmfoto*.png
+
+# Downloaded patches
+meltstock-WEB-*.zip
