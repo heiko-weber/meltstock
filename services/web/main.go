@@ -33,6 +33,7 @@ func main() {
 		}
 		jsonReply(w, http.StatusOK, map[string]any{"service": "meltstock-web", "dependencies": statuses, "nfc": "disabled-in-web1"})
 	})
+	addI18nRoutes(mux)
 	addMaterialsPage(mux, materials)
 	addMaterialDetailsProxy(mux, materials)
 	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
