@@ -89,11 +89,11 @@ et le port peuvent être modifiés dans `.env`. Caddy fournit également un acc�
 HTTPS à l'aide d'une autorité de certification locale. L'adresse HTTPS et son
 port sont eux aussi configurables.
 
-Pour le déploiement, copiez `.env.example` vers `.env`. Les extensions Compose
-sélectionnées ainsi que le snapshot actif du catalogue et ses fichiers d'index
-générés doivent être présents sur l'hôte Docker. Exportez le certificat racine
-public avec la commande ci-dessous, puis installez-le sur le téléphone comme
-autorité de certification de confiance :
+Pour le déploiement, copiez `.env.example` vers `.env`. L'overlay du catalogue
+sélectionné, le snapshot actif et ses fichiers d'index générés doivent être
+présents sur l'hôte Docker. Exportez le certificat racine public avec la
+commande ci-dessous, puis installez-le sur le téléphone comme autorité de
+certification de confiance :
 
 ```sh
 docker compose cp https:/data/caddy/pki/authorities/local/root.crt ./meltstock-root-ca.crt

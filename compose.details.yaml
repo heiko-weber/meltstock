@@ -1,6 +1,0 @@
-services:
-  materials:
-    environment:
-      MATERIALS_DETAILS_INDEX: /details/material-details-rosa3d-cleaned.json
-    volumes:
-      - ./material-details-rosa3d-cleaned.json:/details/material-details-rosa3d-cleaned.json:ro

@@ -81,8 +81,8 @@ local network at `http://<docker-host-ip>:8080/`; the bind address and port can
 be changed in `.env`. Caddy also provides HTTPS using a local certificate
 authority. The HTTPS address and port are configurable as well.
 
-For deployment, copy `.env.example` to `.env`. The selected Compose overlays and
-the active catalog snapshot with its generated index files must be available on
+For deployment, copy `.env.example` to `.env`. The selected catalog overlay,
+the active catalog snapshot, and its generated index files must be available on
 the Docker host. Export the public root certificate with the command below and
 install it on the phone as a trusted certificate authority:
 

@@ -86,9 +86,9 @@ Bind-Adresse und der Port lassen sich über `.env` ändern. Zusätzlich stellt
 Caddy HTTPS über eine lokale Zertifizierungsstelle bereit. Die HTTPS-Adresse und
 der HTTPS-Port sind ebenfalls konfigurierbar.
 
-Für den Betrieb wird `.env.example` nach `.env` kopiert. Die ausgewählten
-Compose-Erweiterungen und der aktive Katalog-Snapshot samt erzeugten
-Indexdateien müssen auf dem Dockerhost vorhanden sein. Das öffentliche
+Für den Betrieb wird `.env.example` nach `.env` kopiert. Das ausgewählte
+Katalog-Overlay sowie der aktive Katalog-Snapshot samt erzeugten Indexdateien
+müssen auf dem Dockerhost vorhanden sein. Das öffentliche
 Stammzertifikat kann mit folgendem Befehl exportiert und anschließend auf dem
 Smartphone als vertrauenswürdige Zertifizierungsstelle installiert werden:
 
