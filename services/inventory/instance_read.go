@@ -40,6 +40,7 @@ func addInstanceReadRoutes(mux *http.ServeMux, store *sqliteInventory, validateC
 		_ = json.NewEncoder(w).Encode(value)
 	}
 	addInventoryMovementRoutes(mux, store)
+	addInstanceMetadataRoutes(mux, store)
 	mux.HandleFunc("POST /api/v1/instances", func(w http.ResponseWriter, r *http.Request) {
 		mediaType, _, mediaTypeErr := mime.ParseMediaType(r.Header.Get("Content-Type"))
 		if mediaTypeErr != nil || mediaType != "application/json" {

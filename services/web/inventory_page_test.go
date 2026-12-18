@@ -57,6 +57,16 @@ func TestInventoryPageAndProxy(t *testing.T) {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusCreated)
 			_, _ = io.WriteString(w, `{"movement_id":1}`)
+		case r.Method == http.MethodPut && r.URL.Path == "/api/v1/instances/"+instanceUUID+"/metadata":
+			if r.Header.Get("Content-Type") != "application/json" {
+				t.Errorf("metadata content type was not forwarded")
+			}
+			body, err := io.ReadAll(r.Body)
+			if err != nil || !strings.Contains(string(body), `"location_label":"Shelf A-3"`) {
+				t.Errorf("unexpected metadata body %s: %v", body, err)
+			}
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = io.WriteString(w, `{"instance_uuid":"`+instanceUUID+`","alias":"Spool","location_label":"Shelf A-3"}`)
 		default:
 			http.Error(w, "unexpected backend request", http.StatusNotFound)
 		}
@@ -106,6 +116,13 @@ func TestInventoryPageAndProxy(t *testing.T) {
 	mux.ServeHTTP(record, movementRequest)
 	if record.Code != http.StatusCreated {
 		t.Fatalf("movement proxy failed: %d %s", record.Code, record.Body.String())
+	}
+	metadata := httptest.NewRecorder()
+	metadataRequest := httptest.NewRequest(http.MethodPut, "/api/inventory/instances/"+instanceUUID+"/metadata", strings.NewReader(`{"alias":"Spool","location_label":"Shelf A-3"}`))
+	metadataRequest.Header.Set("Content-Type", "application/json")
+	mux.ServeHTTP(metadata, metadataRequest)
+	if metadata.Code != http.StatusOK || !strings.Contains(metadata.Body.String(), "Shelf A-3") {
+		t.Fatalf("metadata proxy failed: %d %s", metadata.Code, metadata.Body.String())
 	}
 }
 

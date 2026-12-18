@@ -5,6 +5,7 @@ The inventory service now supports:
 - `GET /api/v1/instances?limit=25&offset=0`
 - `GET /api/v1/instances/{instance_uuid}`
 - `POST /api/v1/instances`
+- `PUT /api/v1/instances/{instance_uuid}/metadata`
 - `GET /api/v1/instances/{instance_uuid}/movements?limit=25&offset=0`
 - `POST /api/v1/instances/{instance_uuid}/movements`
 
@@ -19,6 +20,11 @@ movement. Positive `delta_grams` adds stock; negative values consume stock.
 Every movement requires a reason and receives a server timestamp. Movements are
 append-only, and a request that would take an instance below `0 g` is rejected.
 The current balance is calculated from the sum of its movements.
+
+Instance metadata is separate from the official catalog identity. The metadata
+endpoint replaces both `alias` and `location_label`; send an empty string to
+clear either value. Both labels are trimmed and limited to 120 characters.
+Locations are simple free-form labels, for example `Shelf A-3`.
 
 Example movement request:
 
@@ -50,7 +56,7 @@ read-only bind mount includes material-package UUIDs. Ambiguous package UUIDs
 remain excluded from active lookups.
 
 The inventory UI is available at `/inventory`, with instance registration,
-stock movements and movement history in German, English and French. The
-dashboard links to both materials and inventory. Existing material catalog
-labels and detail text are also localized; material names and catalog values
-remain in their official source language.
+local aliases and locations, stock movements and movement history in German,
+English and French. The dashboard links to both materials and inventory.
+Existing material catalog labels and detail text are also localized; material
+names and catalog values remain in their official source language.

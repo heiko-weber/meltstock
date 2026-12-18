@@ -39,7 +39,7 @@ func addInventoryPage(mux *http.ServeMux, inventoryBase string) {
 	})
 	proxy := func(w http.ResponseWriter, r *http.Request, target string, query url.Values) {
 		var body io.Reader
-		if r.Method == http.MethodPost {
+		if r.Method == http.MethodPost || r.Method == http.MethodPut {
 			r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 			body = r.Body
 		}
@@ -52,7 +52,7 @@ func addInventoryPage(mux *http.ServeMux, inventoryBase string) {
 			http.Error(w, "invalid request", http.StatusBadRequest)
 			return
 		}
-		if r.Method == http.MethodPost {
+		if r.Method == http.MethodPost || r.Method == http.MethodPut {
 			req.Header.Set("Content-Type", r.Header.Get("Content-Type"))
 		}
 		resp, err := client.Do(req)
@@ -113,6 +113,14 @@ func addInventoryPage(mux *http.ServeMux, inventoryBase string) {
 			return
 		}
 		proxy(w, r, "/api/v1/instances/"+strings.ToLower(uuid)+"/movements", nil)
+	})
+	mux.HandleFunc("PUT /api/inventory/instances/{uuid}/metadata", func(w http.ResponseWriter, r *http.Request) {
+		uuid := r.PathValue("uuid")
+		if !inventoryUUID.MatchString(uuid) {
+			http.NotFound(w, r)
+			return
+		}
+		proxy(w, r, "/api/v1/instances/"+strings.ToLower(uuid)+"/metadata", nil)
 	})
 }
 
