@@ -12,6 +12,12 @@ MeltStock is a planned browser-based platform for managing 3D printing consumabl
 
 The project uses the [official OpenPrintTag specification](https://specs.openprinttag.org/#/) as its canonical model for materials and instances. It aims to support filaments, resins, pellets, powders and other consumables represented by that specification, without inventing proprietary NFC material fields.
 
+## Docker Compose
+
+The web UI is published on all Docker host interfaces at port `8080` by default. From a device on the same network, open `http://<docker-host-ip>:8080/`. To change the bind address or host port, copy `.env.example` to `.env`, edit `MELTSTOCK_WEB_BIND_ADDRESS` and `MELTSTOCK_WEB_PORT`, then run `docker compose up -d`. The materials and inventory services remain internal to Docker.
+
+The application does not yet have authentication. Restrict access to trusted networks with the host firewall and do not forward this port from the internet. This HTTP setup does not enable Web NFC; browsers require HTTPS with a trusted certificate for that.
+
 ## Planned architecture
 
 - **Web and NFC service:** Responsive interface, OpenPrintTag encoding and decoding, reader selection, writing, verification, recovery and diagnostics.

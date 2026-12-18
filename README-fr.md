@@ -22,6 +22,11 @@ Plateforme accessible par navigateur pour tous les consommables pris en charge p
 | `materials` | Catalogue officiel, matériaux locaux, validation des schémas |
 | `inventory` | Instances, alias, emplacements, consommation, mouvements |
 
+## Docker Compose
+Par défaut, l'interface web est publiée sur toutes les interfaces réseau de l'hôte Docker au port `8080`. Les appareils du même réseau peuvent ouvrir `http://<ip-de-l-hote-docker>:8080/`. Pour modifier l'adresse d'écoute ou le port hôte, copiez `.env.example` vers `.env`, modifiez `MELTSTOCK_WEB_BIND_ADDRESS` et `MELTSTOCK_WEB_PORT`, puis exécutez `docker compose up -d`. Les services matériaux et inventaire restent internes à Docker.
+
+L'application ne dispose pas encore d'authentification. Limitez l'accès aux réseaux de confiance avec le pare-feu de l'hôte et ne redirigez pas ce port depuis Internet. Web NFC nécessite également HTTPS avec un certificat de confiance.
+
 ## Feuille de route
 | Phase | Objectif |
 |---|---|

@@ -22,6 +22,11 @@ Browserbasierte Plattform für alle von OpenPrintTag unterstützten Verbrauchsma
 | `materials` | Offizieller Katalog, lokale Materialdaten, Schema-Validierung |
 | `inventory` | Instanzen, Aliase, Lagerorte, Verbrauch und Bewegungen |
 
+## Docker Compose
+Die Weboberfläche wird standardmäßig auf allen Netzwerkschnittstellen des Dockerhosts über Port `8080` bereitgestellt. Geräte im selben Netzwerk erreichen sie unter `http://<IP-des-Dockerhosts>:8080/`. Zum Ändern der Bind-Adresse oder des Host-Ports `.env.example` nach `.env` kopieren, `MELTSTOCK_WEB_BIND_ADDRESS` und `MELTSTOCK_WEB_PORT` anpassen und `docker compose up -d` ausführen. Material- und Inventardienst bleiben intern im Docker-Netzwerk.
+
+Die Anwendung hat noch keine Authentifizierung. Den Zugriff daher per Host-Firewall auf vertrauenswürdige Netzwerke beschränken und den Port nicht aus dem Internet weiterleiten. Für Web NFC ist zusätzlich HTTPS mit einem vertrauenswürdigen Zertifikat nötig.
+
 ## Umsetzungsplan
 | Phase | Ziel |
 |---|---|
