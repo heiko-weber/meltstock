@@ -95,6 +95,20 @@ func addSearchRoutes(mux *http.ServeMux, indexPath string) {
 			http.Error(w, "filter too long", 400)
 			return
 		}
+		uuidFilters := values["uuid"]
+		if len(uuidFilters) > 100 {
+			http.Error(w, "too many UUID filters", 400)
+			return
+		}
+		uuidSet := make(map[string]bool, len(uuidFilters))
+		for _, uuid := range uuidFilters {
+			uuid = strings.ToLower(strings.TrimSpace(uuid))
+			if !officialUUID.MatchString(uuid) {
+				http.Error(w, "invalid UUID filter", 400)
+				return
+			}
+			uuidSet[uuid] = true
+		}
 		idx, err := service.get()
 		if err != nil {
 			http.Error(w, "search index unavailable", 503)
@@ -103,6 +117,9 @@ func addSearchRoutes(mux *http.ServeMux, indexPath string) {
 		results := make([]searchMaterial, 0, limit)
 		total := 0
 		for _, m := range idx.Items {
+			if len(uuidSet) != 0 && !uuidSet[strings.ToLower(m.UUID)] {
+				continue
+			}
 			if !matchesMaterial(m, q, brand, class, typ, tag, color) {
 				continue
 			}

@@ -41,6 +41,7 @@ func addInstanceReadRoutes(mux *http.ServeMux, store *sqliteInventory, validateC
 	}
 	addInventoryMovementRoutes(mux, store)
 	addInstanceMetadataRoutes(mux, store)
+	addLocationSummaryRoutes(mux, store)
 	mux.HandleFunc("POST /api/v1/instances", func(w http.ResponseWriter, r *http.Request) {
 		mediaType, _, mediaTypeErr := mime.ParseMediaType(r.Header.Get("Content-Type"))
 		if mediaTypeErr != nil || mediaType != "application/json" {
@@ -145,14 +146,42 @@ func addInstanceReadRoutes(mux *http.ServeMux, store *sqliteInventory, validateC
 			}
 			offset = v
 		}
+		q := strings.TrimSpace(r.URL.Query().Get("q"))
+		location := strings.TrimSpace(r.URL.Query().Get("location"))
+		if len(q) > 200 || len(location) > 200 {
+			http.Error(w, "filter too long", http.StatusBadRequest)
+			return
+		}
+		allowed := map[string]bool{"limit": true, "offset": true, "q": true, "location": true}
+		for key, values := range r.URL.Query() {
+			if !allowed[key] || len(values) != 1 {
+				http.Error(w, "invalid inventory parameter", http.StatusBadRequest)
+				return
+			}
+		}
+		qPattern, locationPattern := "", ""
+		if q != "" {
+			qPattern = "%" + escapeLike(q) + "%"
+		}
+		if location != "" {
+			locationPattern = "%" + escapeLike(location) + "%"
+		}
 		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 		defer cancel()
 		var total int
-		if err := store.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM material_instances").Scan(&total); err != nil {
+		const filters = ` WHERE (?='' OR
+			LOWER(i.instance_uuid) LIKE LOWER(?) ESCAPE '\' OR
+			LOWER(COALESCE(i.material_uuid,'')) LIKE LOWER(?) ESCAPE '\' OR
+			LOWER(COALESCE(m.alias,'')) LIKE LOWER(?) ESCAPE '\' OR
+			LOWER(COALESCE(m.location_label,'')) LIKE LOWER(?) ESCAPE '\')
+			AND (?='' OR LOWER(COALESCE(m.location_label,'')) LIKE LOWER(?) ESCAPE '\')`
+		from := ` FROM material_instances i LEFT JOIN instance_metadata m ON m.instance_uuid=i.instance_uuid`
+		args := []any{q, qPattern, qPattern, qPattern, qPattern, location, locationPattern}
+		if err := store.db.QueryRowContext(ctx, "SELECT COUNT(*)"+from+filters, args...).Scan(&total); err != nil {
 			http.Error(w, "inventory unavailable", 503)
 			return
 		}
-		rows, err := store.db.QueryContext(ctx, `SELECT i.instance_uuid,i.material_uuid,i.package_uuid,i.created_at,m.alias,m.location_label,COALESCE((SELECT SUM(delta_grams) FROM inventory_movements WHERE instance_uuid=i.instance_uuid),0) FROM material_instances i LEFT JOIN instance_metadata m ON m.instance_uuid=i.instance_uuid ORDER BY i.created_at,i.instance_uuid LIMIT ? OFFSET ?`, limit, offset)
+		rows, err := store.db.QueryContext(ctx, `SELECT i.instance_uuid,i.material_uuid,i.package_uuid,i.created_at,m.alias,m.location_label,COALESCE((SELECT SUM(delta_grams) FROM inventory_movements WHERE instance_uuid=i.instance_uuid),0)`+from+filters+" ORDER BY i.created_at,i.instance_uuid LIMIT ? OFFSET ?", append(args, limit, offset)...)
 		if err != nil {
 			http.Error(w, "inventory unavailable", 503)
 			return
@@ -259,4 +288,8 @@ func officialInventoryUUID(s string) bool {
 		}
 	}
 	return s[14] >= '1' && s[14] <= '8' && (s[19] == '8' || s[19] == '9' || s[19] == 'a' || s[19] == 'b')
+}
+
+func escapeLike(value string) string {
+	return strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(value)
 }

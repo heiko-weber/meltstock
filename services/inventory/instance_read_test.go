@@ -39,6 +39,83 @@ func TestEmptyInstanceReadAPI(t *testing.T) {
 	}
 }
 
+func TestInstanceFiltersAndLocationSummary(t *testing.T) {
+	const materialUUID = "123e4567-e89b-42d3-a456-426614174001"
+	db, err := openSQLiteInventory(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.close()
+	for _, instance := range []struct {
+		uuid, alias, location string
+	}{
+		{"123e4567-e89b-42d3-a456-426614174010", "Spool One", "Shelf A"},
+		{"123e4567-e89b-42d3-a456-426614174011", "Backup", "Shelf A"},
+		{"123e4567-e89b-42d3-a456-426614174012", "Spool Two", "Box B"},
+	} {
+		if _, err := db.db.Exec(`INSERT INTO material_instances(instance_uuid,material_uuid,created_at) VALUES(?,?,?)`, instance.uuid, materialUUID, "2025-01-01T00:00:00Z"); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.db.Exec(`INSERT INTO instance_metadata(instance_uuid,alias,location_label,updated_at) VALUES(?,?,?,?)`, instance.uuid, instance.alias, instance.location, "2025-01-01T00:00:00Z"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, movement := range []struct {
+		uuid  string
+		delta float64
+	}{
+		{"123e4567-e89b-42d3-a456-426614174010", 100},
+		{"123e4567-e89b-42d3-a456-426614174011", -20},
+		{"123e4567-e89b-42d3-a456-426614174012", 50},
+	} {
+		if _, err := db.db.Exec(`INSERT INTO inventory_movements(instance_uuid,delta_grams,reason,occurred_at) VALUES(?,?,?,?)`, movement.uuid, movement.delta, "test", "2025-01-01T00:00:00Z"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	mux := http.NewServeMux()
+	addInstanceReadRoutes(mux, db, func(_ context.Context, _, _ string) error { return nil })
+
+	w := httptest.NewRecorder()
+	mux.ServeHTTP(w, httptest.NewRequest("GET", "/api/v1/instances?q=spool&location=shelf", nil))
+	var list struct {
+		Total int            `json:"total"`
+		Items []instanceView `json:"items"`
+	}
+	if w.Code != http.StatusOK || json.Unmarshal(w.Body.Bytes(), &list) != nil || list.Total != 1 || len(list.Items) != 1 || list.Items[0].Alias == nil || *list.Items[0].Alias != "Spool One" {
+		t.Fatalf("unexpected filtered instances: status=%d body=%s", w.Code, w.Body.String())
+	}
+	w = httptest.NewRecorder()
+	mux.ServeHTTP(w, httptest.NewRequest("GET", "/api/v1/instances?q=%25", nil))
+	if w.Code != http.StatusOK || json.Unmarshal(w.Body.Bytes(), &list) != nil || list.Total != 0 {
+		t.Fatalf("LIKE wildcard was not escaped: status=%d body=%s", w.Code, w.Body.String())
+	}
+	w = httptest.NewRecorder()
+	mux.ServeHTTP(w, httptest.NewRequest("GET", "/api/v1/inventory/summary?location=shelf", nil))
+	var summary struct {
+		Total int `json:"total"`
+		Items []struct {
+			LocationLabel *string `json:"location_label"`
+			MaterialUUID  *string `json:"material_uuid"`
+			InstanceCount int     `json:"instance_count"`
+			BalanceGrams  float64 `json:"balance_grams"`
+		} `json:"items"`
+	}
+	if w.Code != http.StatusOK || json.Unmarshal(w.Body.Bytes(), &summary) != nil || summary.Total != 1 || len(summary.Items) != 1 {
+		t.Fatalf("unexpected location summary: status=%d body=%s", w.Code, w.Body.String())
+	}
+	item := summary.Items[0]
+	if item.LocationLabel == nil || *item.LocationLabel != "Shelf A" || item.MaterialUUID == nil || *item.MaterialUUID != materialUUID || item.InstanceCount != 2 || item.BalanceGrams != 80 {
+		t.Fatalf("incorrect location summary: %+v", item)
+	}
+	for _, path := range []string{"/api/v1/instances?unknown=x", "/api/v1/instances?q=a&q=b", "/api/v1/inventory/summary?limit=101"} {
+		w = httptest.NewRecorder()
+		mux.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+		if w.Code != http.StatusBadRequest {
+			t.Errorf("%s status %d, want 400", path, w.Code)
+		}
+	}
+}
+
 func TestInstanceRegistrationValidatesAndPersists(t *testing.T) {
 	const instanceUUID = "123e4567-e89b-42d3-a456-426614174000"
 	const materialUUID = "123e4567-e89b-42d3-a456-426614174001"

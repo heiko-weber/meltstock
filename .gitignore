@@ -126,7 +126,6 @@ material-uuid-index-*.json
 *.before-*
 
 # Generated material indexes
-material-uuid-index-*.json
 material-search-*.json
 material-details-*.json
 

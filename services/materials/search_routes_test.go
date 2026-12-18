@@ -46,8 +46,11 @@ func TestSearchRouteFiltersAndPagination(t *testing.T) {
 	}
 	check("/api/v1/materials/search?q=PLA", 200, 2, 2)
 	check("/api/v1/materials/search?brand=alpha&type=pla&tag=matte", 200, 1, 1)
+	check("/api/v1/materials/search?uuid=123e4567-e89b-42d3-a456-426614174001&uuid=123e4567-e89b-42d3-a456-426614174002", 200, 2, 2)
+	check("/api/v1/materials/search?uuid=123e4567-e89b-42d3-a456-426614174001", 200, 1, 1)
 	check("/api/v1/materials/search?limit=1&offset=1", 200, 3, 1)
 	check("/api/v1/materials/search?offset=999", 200, 3, 0)
 	check("/api/v1/materials/search?limit=101", 400, 0, 0)
 	check("/api/v1/materials/search?offset=-1", 400, 0, 0)
+	check("/api/v1/materials/search?uuid=invalid", 400, 0, 0)
 }

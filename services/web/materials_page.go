@@ -52,9 +52,23 @@ func addMaterialsPage(mux *http.ServeMux, materialsBase string) {
 	}
 	mux.HandleFunc("GET /api/materials/brands", func(w http.ResponseWriter, r *http.Request) { proxy(w, r, "/api/v1/materials/brands", url.Values{}) })
 	mux.HandleFunc("GET /api/materials/search", func(w http.ResponseWriter, r *http.Request) {
-		allowed := map[string]bool{"q": true, "brand": true, "brand_contains": true, "class": true, "type": true, "tag": true, "color": true, "limit": true, "offset": true}
+		allowed := map[string]bool{"q": true, "brand": true, "brand_contains": true, "class": true, "type": true, "tag": true, "color": true, "limit": true, "offset": true, "uuid": true}
 		query := url.Values{}
 		for key, vals := range r.URL.Query() {
+			if key == "uuid" {
+				if len(vals) < 1 || len(vals) > 100 {
+					http.Error(w, "invalid UUID filter", 400)
+					return
+				}
+				for _, uuid := range vals {
+					if !inventoryUUID.MatchString(uuid) {
+						http.Error(w, "invalid UUID filter", 400)
+						return
+					}
+					query.Add(key, uuid)
+				}
+				continue
+			}
 			if !allowed[key] || len(vals) != 1 || len(vals[0]) > 200 {
 				http.Error(w, "invalid search parameter", 400)
 				return

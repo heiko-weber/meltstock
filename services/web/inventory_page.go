@@ -67,21 +67,33 @@ func addInventoryPage(mux *http.ServeMux, inventoryBase string) {
 		_, _ = io.Copy(w, io.LimitReader(resp.Body, 2<<20))
 	}
 	mux.HandleFunc("GET /api/inventory/instances", func(w http.ResponseWriter, r *http.Request) {
-		allowed := map[string]bool{"limit": true, "offset": true}
+		allowed := map[string]bool{"limit": true, "offset": true, "q": true, "location": true}
 		query := url.Values{}
 		for key, values := range r.URL.Query() {
 			if !allowed[key] || len(values) != 1 {
 				http.Error(w, "invalid inventory parameter", http.StatusBadRequest)
 				return
 			}
-			value, err := strconv.Atoi(values[0])
-			if err != nil || (key == "limit" && (value < 1 || value > 100)) || (key == "offset" && (value < 0 || value > 100000000)) {
+			if key == "limit" || key == "offset" {
+				value, err := strconv.Atoi(values[0])
+				if err != nil || (key == "limit" && (value < 1 || value > 100)) || (key == "offset" && (value < 0 || value > 100000000)) {
+					http.Error(w, "invalid inventory parameter", http.StatusBadRequest)
+					return
+				}
+			} else if len(values[0]) > 200 {
 				http.Error(w, "invalid inventory parameter", http.StatusBadRequest)
 				return
 			}
 			query.Set(key, values[0])
 		}
 		proxy(w, r, "/api/v1/instances", query)
+	})
+	mux.HandleFunc("GET /api/inventory/summary", func(w http.ResponseWriter, r *http.Request) {
+		query, ok := inventorySummaryQuery(w, r)
+		if !ok {
+			return
+		}
+		proxy(w, r, "/api/v1/inventory/summary", query)
 	})
 	mux.HandleFunc("POST /api/inventory/instances", func(w http.ResponseWriter, r *http.Request) {
 		proxy(w, r, "/api/v1/instances", nil)
@@ -122,6 +134,29 @@ func addInventoryPage(mux *http.ServeMux, inventoryBase string) {
 		}
 		proxy(w, r, "/api/v1/instances/"+strings.ToLower(uuid)+"/metadata", nil)
 	})
+}
+
+func inventorySummaryQuery(w http.ResponseWriter, r *http.Request) (url.Values, bool) {
+	allowed := map[string]bool{"limit": true, "offset": true, "location": true, "q": true}
+	query := url.Values{}
+	for key, values := range r.URL.Query() {
+		if !allowed[key] || len(values) != 1 {
+			http.Error(w, "invalid inventory parameter", http.StatusBadRequest)
+			return nil, false
+		}
+		if key == "limit" || key == "offset" {
+			value, err := strconv.Atoi(values[0])
+			if err != nil || (key == "limit" && (value < 1 || value > 100)) || (key == "offset" && (value < 0 || value > 100000000)) {
+				http.Error(w, "invalid inventory parameter", http.StatusBadRequest)
+				return nil, false
+			}
+		} else if len(values[0]) > 200 {
+			http.Error(w, "invalid inventory parameter", http.StatusBadRequest)
+			return nil, false
+		}
+		query.Set(key, values[0])
+	}
+	return query, true
 }
 
 func movementQuery(w http.ResponseWriter, r *http.Request) (url.Values, bool) {

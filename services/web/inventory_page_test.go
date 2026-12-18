@@ -236,3 +236,46 @@ func TestInventoryProxyListQueryForwarding(t *testing.T) {
 		t.Fatalf("proxy status=%d", w.Code)
 	}
 }
+
+func TestInventoryProxyForwardsFiltersAndSummary(t *testing.T) {
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/v1/instances":
+			if r.URL.Query().Get("q") != "spool" || r.URL.Query().Get("location") != "shelf a" || r.URL.Query().Get("limit") != "10" {
+				t.Errorf("inventory filters not forwarded: %s", r.URL.RawQuery)
+			}
+		case "/api/v1/inventory/summary":
+			if r.URL.Query().Get("q") != "spool" || r.URL.Query().Get("location") != "shelf a" || r.URL.Query().Get("offset") != "25" {
+				t.Errorf("summary filters not forwarded: %s", r.URL.RawQuery)
+			}
+		default:
+			http.Error(w, "unexpected backend path", http.StatusNotFound)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{"total":0,"items":[]}`)
+	}))
+	defer backend.Close()
+	mux := http.NewServeMux()
+	addInventoryPage(mux, backend.URL)
+	for _, path := range []string{
+		"/api/inventory/instances?q=spool&location=shelf%20a&limit=10",
+		"/api/inventory/summary?q=spool&location=shelf%20a&offset=25",
+	} {
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
+		if w.Code != http.StatusOK {
+			t.Errorf("%s: status=%d body=%s", path, w.Code, w.Body.String())
+		}
+	}
+	for _, path := range []string{
+		"/api/inventory/instances?location=" + strings.Repeat("x", 201),
+		"/api/inventory/summary?unknown=x",
+	} {
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
+		if w.Code != http.StatusBadRequest {
+			t.Errorf("%s: got status %d, want 400", path, w.Code)
+		}
+	}
+}
