@@ -36,11 +36,9 @@ func main() {
 	addI18nRoutes(mux)
 	addMaterialsPage(mux, materials)
 	addMaterialDetailsProxy(mux, materials)
-	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Write([]byte(`<!doctype html><html lang="de"><meta name="viewport" content="width=device-width,initial-scale=1"><title>meltstock</title><style>body{font:16px system-ui;margin:0;background:#f5f7fa;color:#172334}header{background:#133c5c;color:white;padding:24px}main{max-width:900px;margin:24px auto;padding:16px}.card{background:white;border-radius:12px;padding:24px;box-shadow:0 2px 10px #0001}a{color:#006da8}code{overflow-wrap:anywhere}</style><header><h1>meltstock</h1><p>OpenPrintTag material and inventory platform</p></header><main><section class="card"><h2>WEB-1 foundation</h2><p>Three independent Go services. Material catalog, inventory, and NFC write functions are not yet implemented.</p><p><a href="/api/v1/status">Service status (JSON)</a></p><p>NFC writing is disabled.</p></section></main></html>`))
-	})
-	server := &http.Server{Addr: ":8080", Handler: mux, ReadHeaderTimeout: 5 * time.Second}
+	addInventoryPage(mux, inventory)
+	addHomePage(mux)
+	server := &http.Server{Addr: getenv("WEB_ADDR", ":8080"), Handler: mux, ReadHeaderTimeout: 5 * time.Second}
 	log.Fatal(server.ListenAndServe())
 }
 func getenv(key, fallback string) string {

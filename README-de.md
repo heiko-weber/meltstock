@@ -1,6 +1,6 @@
 # meltstock
 
-**Projektbeschreibung und Umsetzungsplan | WEB-0 / WEB-1**
+**Projektbeschreibung und Umsetzungsplan | aktueller Stand: WEB-3a.2d**
 
 [Deutsch](README-de.md) | [English](README-en.md) | [Français](README-fr.md)
 
@@ -36,7 +36,7 @@ Browserbasierte Plattform für alle von OpenPrintTag unterstützten Verbrauchsma
 | WEB-8 | Authentifizierung, HTTPS, Migration, Abnahme |
 
 ## Stand
-WEB-1 liefert ausschließlich ein sicheres Grundgerüst mit Health- und Statusendpunkten. Keine NFC-Schreibfunktionen und noch keine Material-/Inventar-API. Die vorhandene Fyne-Version bleibt separat erhalten.
+Der Materialkatalog samt Such-/Detailansichten und eine dreisprachige Inventaroberfläche sind vorhanden. Der Inventardienst bietet SQLite-Persistenz, lesende Instanz-Endpunkte und eine Registrierung, die Instanz-UUIDs prüft sowie Material- und Paket-UUIDs gegen den aktiven Katalog validiert. Bewegungen und NFC-Funktionen fehlen noch. UI-Texte sind auf Deutsch, Englisch und Französisch verfügbar; Materialnamen und Katalogwerte bleiben in der offiziellen Quellsprache. Die vorhandene Fyne-Version bleibt separat erhalten.
 
 ## References / Referenzen / Références
 - [OpenPrintTag specification](https://specs.openprinttag.org/#/)

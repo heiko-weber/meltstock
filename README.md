@@ -1,6 +1,6 @@
 # MeltStock
 
-**3D Printing Material Management · OpenPrintTag Web architecture and implementation roadmap · WEB-0 · December 12, 2026**
+**3D Printing Material Management · OpenPrintTag Web architecture and implementation roadmap · WEB-3a.2d · December 18, 2026**
 
 **🌐 Language:** **English** · [Deutsch](README-de.md) · [Français](README-fr.md)
 
@@ -26,6 +26,10 @@ The services are designed to communicate through versioned internal HTTP APIs, w
 - `material_uuid`, `package_uuid` and `brand_uuid` serve separate purposes under the official specification.
 - A physical NFC UID is **not** an `instance_uuid`.
 - Human-readable aliases and operational audit information remain application metadata, outside the canonical OpenPrintTag record.
+
+## Current status
+
+The materials catalog has search and detail views, and the dashboard links to a trilingual inventory UI. Inventory persists in SQLite and supports read-only instance queries plus registration with UUID and active-catalog validation for materials and packages. Stock movements and NFC operations are still pending. UI text is available in German, English, and French; official catalog values remain in their source language.
 
 ## Roadmap and detailed design
 

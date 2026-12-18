@@ -1,6 +1,6 @@
 # meltstock
 
-**Description du projet et feuille de route | WEB-0 / WEB-1**
+**Description du projet et feuille de route | état actuel : WEB-3a.2d**
 
 [Deutsch](README-de.md) | [English](README-en.md) | [Français](README-fr.md)
 
@@ -36,7 +36,7 @@ Plateforme accessible par navigateur pour tous les consommables pris en charge p
 | WEB-8 | Authentification, HTTPS, migration et validation |
 
 ## État actuel
-WEB-1 n'est qu'une base avec endpoints de santé et d'état. Pas encore d'écriture NFC ni d'API matériaux/stock. L'application Fyne reste indépendante.
+Le catalogue des matériaux avec recherche et détails, ainsi qu'une interface d'inventaire en trois langues, sont disponibles. Le service d'inventaire dispose d'une persistance SQLite, d'endpoints de lecture et d'une inscription qui vérifie les UUID d'instance et valide les UUID de matériaux et de conditionnements dans le catalogue actif. Les mouvements de stock et les fonctions NFC restent à faire. Les textes de l'interface sont disponibles en allemand, anglais et français ; les noms des matériaux et les données du catalogue restent dans leur langue source officielle. L'application Fyne reste indépendante.
 
 ## References / Referenzen / Références
 - [OpenPrintTag specification](https://specs.openprinttag.org/#/)

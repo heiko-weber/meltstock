@@ -1,6 +1,6 @@
-FROM golang:1.23-alpine AS build
+FROM golang:1.27.5-alpine AS build
 WORKDIR /src
-COPY go.mod ./
+COPY go.mod go.sum ./
 COPY services ./services
 ARG SERVICE
 RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /out/server ./services/${SERVICE}

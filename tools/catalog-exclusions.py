@@ -27,7 +27,7 @@ def build(data_dir, rules_path):
             raise ValueError('duplicate exclusion rule')
         rules[path] = rule
     groups = defaultdict(list)
-    for entity in ('materials', 'brands'):
+    for entity in ('materials', 'brands', 'material-packages'):
         for path in sorted((data_dir / entity).rglob('*.yaml')):
             if path.is_symlink():
                 raise ValueError('symlink not supported')
@@ -36,6 +36,9 @@ def build(data_dir, rules_path):
                 doc = yaml.safe_load(f)
             if not isinstance(doc, dict):
                 raise ValueError('non-mapping YAML: ' + relative)
+            if entity == 'material-packages' and 'uuid' not in doc:
+                # Packages without UUIDs cannot be resolved by an instance reference.
+                continue
             uid = doc.get('uuid')
             if not isinstance(uid, str) or not UUID.fullmatch(uid):
                 raise ValueError('missing or invalid UUID: ' + relative)

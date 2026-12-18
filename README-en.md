@@ -1,6 +1,6 @@
 # meltstock
 
-**Project description and roadmap | WEB-0 / WEB-1**
+**Project description and roadmap | current status: WEB-3a.2d**
 
 [Deutsch](README-de.md) | [English](README-en.md) | [Français](README-fr.md)
 
@@ -36,7 +36,7 @@ Browser-based platform for all consumables supported by OpenPrintTag, with a res
 | WEB-8 | Authentication, HTTPS, migration and acceptance |
 
 ## Current status
-WEB-1 is only a foundation with health and status endpoints. No NFC writing or material/inventory APIs yet. The existing Fyne application remains separate.
+The materials catalog and its search/detail views, plus a trilingual inventory UI, are available. The inventory service has SQLite persistence, read-only instance endpoints, and registration that checks instance UUIDs and validates material and package UUIDs against the active catalog. Stock movements and NFC features are still missing. UI text is available in German, English, and French; material names and catalog values remain in their official source language. The existing Fyne application remains separate.
 
 ## References / Referenzen / Références
 - [OpenPrintTag specification](https://specs.openprinttag.org/#/)

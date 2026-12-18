@@ -1,25 +1,56 @@
-# WEB-2d Python virtual environment fix
+# meltstock WEB-3a.2d: validated instance registration
 
-Cause: `Path.resolve()` followed the `.venv/bin/python` symlink to `/usr/bin/python3.13`, discarding the virtual environment context when launching `prepare-catalog.py`. This patch changes only that executable path handling; it does not alter catalog data, Docker, or Git.
+The inventory service now supports:
 
-From meltstock project root:
+- `GET /api/v1/instances?limit=25&offset=0`
+- `GET /api/v1/instances/{instance_uuid}`
+- `POST /api/v1/instances`
+- `GET /api/v1/instances/{instance_uuid}/movements?limit=25&offset=0`
+- `POST /api/v1/instances/{instance_uuid}/movements`
 
-```bash
-unzip meltstock-WEB-2d-venv-fix.zip
+Registration requires an official-format `instance_uuid` and a `material_uuid`
+that resolves to one active material in the catalog. Unknown materials are
+rejected, ambiguous catalog UUIDs return a conflict, and catalog outages do not
+permit registration. An optional `package_uuid` must also resolve to one active
+material package. NFC UIDs are not accepted as instance IDs.
+
+Each registered instance starts at `0 g`. Record opening stock as a separate
+movement. Positive `delta_grams` adds stock; negative values consume stock.
+Every movement requires a reason and receives a server timestamp. Movements are
+append-only, and a request that would take an instance below `0 g` is rejected.
+The current balance is calculated from the sum of its movements.
+
+Example movement request:
+
+```json
+{
+  "delta_grams": 750.5,
+  "reason": "opening stock"
+}
 ```
 
-```bash
-python3 tools/fix-venv-path.py
+Example request:
+
+```json
+{
+  "instance_uuid": "123e4567-e89b-42d3-a456-426614174000",
+  "material_uuid": "123e4567-e89b-42d3-a456-426614174001",
+  "package_uuid": null
+}
 ```
 
-```bash
-bash test.sh
-```
+Run the local tests with `go test ./...` and validate the Compose setup with
+`docker compose config -q`. The tests use temporary databases and do not touch
+production inventory data.
 
-Then retry the snapshot preparation:
+The UUID index is generated data and is intentionally not tracked in Git. Before
+deploying this change, regenerate it from the active catalog snapshot with
+`tools/catalog-exclusions.py` and recreate the `materials` container so its
+read-only bind mount includes material-package UUIDs. Ambiguous package UUIDs
+remain excluded from active lookups.
 
-```bash
-python3 tools/prepare-catalog-source.py --prepare --out catalog-snapshots/catalog-rosa3d-cleaned
-```
-
-The earlier failure happened before snapshot publication; the command refuses an existing destination, so check for it if needed. The running catalog remains unchanged.
+The inventory UI is available at `/inventory`, with instance registration,
+stock movements and movement history in German, English and French. The
+dashboard links to both materials and inventory. Existing material catalog
+labels and detail text are also localized; material names and catalog values
+remain in their official source language.

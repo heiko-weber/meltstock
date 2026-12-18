@@ -72,7 +72,7 @@ func loadFilteredIndex(path string) (filteredIndex, error) {
 	return idx, nil
 }
 func validEntityPath(entity, path string) bool {
-	if entity != "materials" && entity != "brands" {
+	if entity != "materials" && entity != "brands" && entity != "material-packages" {
 		return false
 	}
 	clean := filepath.ToSlash(filepath.Clean(path))
@@ -121,6 +121,7 @@ func addUUIDRoutes(mux *http.ServeMux, indexFile, dataRoot string) {
 	}
 	mux.HandleFunc("GET /api/v1/uuid/materials", func(w http.ResponseWriter, r *http.Request) { list("materials", w) })
 	mux.HandleFunc("GET /api/v1/brands", func(w http.ResponseWriter, r *http.Request) { list("brands", w) })
+	mux.HandleFunc("GET /api/v1/uuid/material-packages", func(w http.ResponseWriter, r *http.Request) { list("material-packages", w) })
 	read := func(entity, id string, w http.ResponseWriter, r *http.Request) {
 		if !officialUUID.MatchString(id) {
 			http.NotFound(w, r)
@@ -159,4 +160,5 @@ func addUUIDRoutes(mux *http.ServeMux, indexFile, dataRoot string) {
 	}
 	mux.HandleFunc("GET /api/v1/uuid/materials/{uuid}", func(w http.ResponseWriter, r *http.Request) { read("materials", r.PathValue("uuid"), w, r) })
 	mux.HandleFunc("GET /api/v1/brands/{uuid}", func(w http.ResponseWriter, r *http.Request) { read("brands", r.PathValue("uuid"), w, r) })
+	mux.HandleFunc("GET /api/v1/uuid/material-packages/{uuid}", func(w http.ResponseWriter, r *http.Request) { read("material-packages", r.PathValue("uuid"), w, r) })
 }

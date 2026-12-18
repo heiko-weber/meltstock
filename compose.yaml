@@ -34,6 +34,8 @@ services:
       context: .
       args:
         SERVICE: inventory
+    environment:
+      MATERIALS_URL: http://materials:8081
     volumes:
       - inventory_data:/data
     healthcheck:

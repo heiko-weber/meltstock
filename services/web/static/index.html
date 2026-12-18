@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-i18n="dashboardDocumentTitle">meltstock | Dashboard</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f7f8;--panel:#fff;--ink:#183044;--muted:#526577;--line:#d8e2e8;--accent:#087d82;--soft:#e8f6f4;--shadow:0 8px 28px #17324812}@media(prefers-color-scheme:dark){:root{--bg:#101c25;--panel:#192b35;--ink:#eff6f8;--muted:#b2c5cf;--line:#39505b;--accent:#66d3c7;--soft:#1d4547;--shadow:none}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}a{color:inherit}.shell{max-width:1080px;margin:auto;padding:0 20px}.top{background:var(--panel);border-bottom:1px solid var(--line)}.top .shell{display:flex;align-items:center;gap:24px;min-height:76px;flex-wrap:wrap}.brand{font-size:1.6rem;font-weight:800;color:var(--accent);text-decoration:none}.nav{display:flex;gap:16px;font-size:.93rem}.nav a{text-decoration:none;color:var(--muted)}.nav .current{color:var(--accent);font-weight:700}.hero{padding:42px 0 28px}.hero h1{font-size:clamp(2rem,4vw,3rem);margin:8px 0}.hero p{color:var(--muted);max-width:680px;line-height:1.6}.eyebrow{color:var(--accent);font-size:.82rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;padding-bottom:56px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow)}.card h2{margin:0 0 10px}.card p{color:var(--muted);line-height:1.55;min-height:3em}.action{display:inline-block;background:var(--accent);color:white;text-decoration:none;padding:10px 15px;border-radius:9px;font-weight:700}.nfc{color:var(--muted);font-size:.9rem;margin-top:22px}
+@media(max-width:700px){.shell{padding:0 14px}.top .shell{gap:12px;min-height:68px}.nav{width:100%;padding-bottom:12px}.hero{padding:28px 0 20px}}
+</style>
+<script defer src="/i18n.js"></script>
+</head>
+<body>
+<header class="top"><div class="shell">
+<a class="brand" href="/">meltstock</a>
+<nav class="nav" aria-label="Main navigation" data-i18n-aria-label="mainNavigation">
+<a class="current" href="/" aria-current="page" data-i18n="dashboard">Dashboard</a>
+<a href="/materials" data-i18n="materials">Materials</a>
+<a href="/inventory" data-i18n="inventory">Inventory</a>
+</nav>
+</div></header>
+<main class="shell">
+<section class="hero">
+<span class="eyebrow">OpenPrintTag</span>
+<h1 data-i18n="dashboardTitle">Material management</h1>
+<p data-i18n="dashboardIntro">Manage the official materials catalog and physical inventory from one place.</p>
+</section>
+<section class="cards" aria-label="Applications" data-i18n-aria-label="applications">
+<article class="card">
+<h2 data-i18n="materials">Materials</h2>
+<p data-i18n="dashboardMaterialsDescription">Explore and search the official OpenPrintTag materials catalog.</p>
+<a class="action" href="/materials" data-i18n="openMaterials">Open materials</a>
+</article>
+<article class="card">
+<h2 data-i18n="inventory">Inventory</h2>
+<p data-i18n="dashboardInventoryDescription">Register physical material instances and review your stock.</p>
+<a class="action" href="/inventory" data-i18n="openInventory">Open inventory</a>
+</article>
+</section>
+<p class="nfc" data-i18n="nfcDisabled">NFC reading and writing are not enabled yet.</p>
+</main>
+</body>
+</html>
