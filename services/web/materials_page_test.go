@@ -38,6 +38,47 @@ func TestMaterialsPageAndProxy(t *testing.T) {
 	}
 }
 
+func TestPrimaryNavigationOrderIsConsistentAcrossPages(t *testing.T) {
+	pages := []struct {
+		name string
+		fs   interface {
+			ReadFile(string) ([]byte, error)
+		}
+		path string
+	}{
+		{name: "overview", fs: homePage, path: "static/index.html"},
+		{name: "materials", fs: materialsPage, path: "static/materials.html"},
+		{name: "inventory", fs: inventoryPage, path: "static/inventory.html"},
+	}
+	want := []string{`href="/"`, `href="/materials"`, `href="/inventory"`}
+	for _, page := range pages {
+		t.Run(page.name, func(t *testing.T) {
+			data, err := page.fs.ReadFile(page.path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			html := string(data)
+			start := strings.Index(html, "<nav")
+			if start < 0 {
+				t.Fatal("navigation not found")
+			}
+			end := strings.Index(html[start:], "</nav>")
+			if end < 0 {
+				t.Fatal("navigation is not closed")
+			}
+			nav := html[start : start+end]
+			last := -1
+			for _, href := range want {
+				index := strings.Index(nav, href)
+				if index <= last {
+					t.Errorf("navigation links are missing or out of order: %s", href)
+				}
+				last = index
+			}
+		})
+	}
+}
+
 func TestMaterialsProxyForwardsBoundedUUIDFilters(t *testing.T) {
 	const uuid1 = "123e4567-e89b-42d3-a456-426614174000"
 	const uuid2 = "123e4567-e89b-42d3-a456-426614174001"
