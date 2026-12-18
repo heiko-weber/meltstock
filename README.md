@@ -14,9 +14,11 @@ The project uses the [official OpenPrintTag specification](https://specs.openpri
 
 ## Docker Compose
 
-The web UI is published on all Docker host interfaces at port `8080` by default. From a device on the same network, open `http://<docker-host-ip>:8080/`. To change the bind address or host port, copy `.env.example` to `.env`, edit `MELTSTOCK_WEB_BIND_ADDRESS` and `MELTSTOCK_WEB_PORT`, then run `docker compose up -d`. The materials and inventory services remain internal to Docker.
+The web UI is published on all Docker host interfaces at port `8080` by default. From a device on the same network, open `http://<docker-host-ip>:8080/`. Copy `.env.example` to `.env` before running Compose; it selects the catalog, search, UUID and detail overlays used by this deployment. The selected catalog snapshot and its generated index files must be present. Change the bind address or host port in `.env`, then run `docker compose up -d`. The materials and inventory services remain internal to Docker.
 
-The application does not yet have authentication. Restrict access to trusted networks with the host firewall and do not forward this port from the internet. This HTTP setup does not enable Web NFC; browsers require HTTPS with a trusted certificate for that.
+An HTTPS endpoint is also provided at `https://<MELTSTOCK_HTTPS_NAME>/` using Caddy's local CA. Export its public root certificate with `docker compose cp https:/data/caddy/pki/authorities/local/root.crt ./meltstock-root-ca.crt`, then install that file as a trusted CA certificate on each device to avoid browser certificate warnings and enable Web NFC. The HTTPS name and host port are configurable through `.env`. Never distribute Caddy's private `root.key`.
+
+The application does not yet have authentication. Restrict access to trusted networks with the host firewall and do not forward these ports from the internet.
 
 ## Planned architecture
 

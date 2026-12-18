@@ -1,0 +1,8 @@
+{
+	default_sni {$MELTSTOCK_HTTPS_NAME}
+}
+
+{$MELTSTOCK_HTTPS_NAME} {
+	tls internal
+	reverse_proxy web:8080
+}

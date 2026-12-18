@@ -111,6 +111,7 @@ logs/
 *.key
 *.p12
 *.pfx
+meltstock-root-ca.crt
 
 # ------------------------------------------
 # Temporary archives

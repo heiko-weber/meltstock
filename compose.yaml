@@ -16,6 +16,20 @@ services:
       inventory:
         condition: service_healthy
     restart: unless-stopped
+  https:
+    image: caddy:2-alpine
+    environment:
+      MELTSTOCK_HTTPS_NAME: ${MELTSTOCK_HTTPS_NAME:-192.168.2.101}
+    ports:
+      - "${MELTSTOCK_HTTPS_BIND_ADDRESS:-0.0.0.0}:${MELTSTOCK_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./docker-data/caddy/data:/data
+      - ./docker-data/caddy/config:/config
+    depends_on:
+      web:
+        condition: service_started
+    restart: unless-stopped
   materials:
     build:
       context: .
