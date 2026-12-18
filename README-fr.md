@@ -1,52 +1,164 @@
-# meltstock
+# MeltStock
 
-**Description du projet et feuille de route | état actuel : WEB-5a**
+**Présentation du projet, fonctions actuelles et feuille de route (au 18 décembre 2026)**
 
 [Deutsch](README-de.md) | [English](README-en.md) | [Français](README-fr.md)
 
-## Vision
-Plateforme accessible par navigateur pour tous les consommables pris en charge par OpenPrintTag, avec une interface responsive inspirée du générateur officiel.
+## Objectif du projet
 
-## Principes retenus
-- La spécification officielle OpenPrintTag est l'unique modèle canonique des matériaux et instances.
-- `instance_uuid` identifie une instance physique ; l'UID NFC est distinct.
-- Les alias lisibles et le journal des mouvements sont des métadonnées d'exploitation séparées.
-- Filaments, résines, granulés, poudres et autres classes de matériaux spécifiées.
-- Backends NFC déclarant leurs capacités : ACR1552, autres lecteurs PC/SC, Web NFC pour NDEF et éventuellement passerelle mobile native.
-- Aucune nouvelle tentative NFC automatique, afin d'éviter toute opération involontaire sur une étiquette.
+MeltStock vise à simplifier la gestion des matériaux d'impression 3D et de
+leurs bobines, bouteilles ou autres contenants. La
+[spécification officielle OpenPrintTag](https://specs.openprinttag.org/#/) sert
+de référence pour les matériaux et les identifiants d'instances. MeltStock y
+ajoute des informations opérationnelles comme l'emplacement, l'alias et les
+mouvements de stock, sans les confondre avec les données NFC ou du catalogue.
 
-## Services
-| Conteneur | Responsabilité |
+## Fonctions disponibles
+
+### Catalogue des matériaux
+
+- Afficher les matériaux d'un catalogue OpenPrintTag fourni localement.
+- Rechercher par nom de matériau et fabricant, et filtrer par classe, type et
+  tags.
+- Afficher des suggestions de fabricants pendant la recherche.
+- Consulter les détails et les identifiants officiels des matériaux.
+- Rechercher les UUID des matériaux, fabricants et emballages pour l'inscription.
+- Conserver le catalogue en lecture seule : MeltStock ne modifie pas le
+  catalogue officiel.
+
+### Inventaire et stock
+
+- Enregistrer des instances physiques à l'aide d'un `instance_uuid` officiel.
+- Sélectionner le matériau associé et, facultativement, renseigner un
+  `package_uuid`. Les UUID du matériau et de l'emballage sont vérifiés dans le
+  catalogue actif.
+- Gérer les alias et les emplacements comme des métadonnées opérationnelles
+  locales.
+- Ajouter ou déduire du stock en grammes au moyen de mouvements. Chaque
+  mouvement doit avoir un motif et reçoit un horodatage.
+- Consulter l'historique des mouvements et le solde d'une instance. Les
+  mouvements qui feraient passer le solde sous zéro sont refusés.
+- Filtrer l'inventaire par terme de recherche et emplacement, parcourir les
+  résultats par pages et exporter l'inventaire filtré au format CSV.
+- Récapituler le stock par matériau et emplacement.
+
+Les nouvelles instances commencent actuellement à **0 g**. Le stock initial est
+ensuite ajouté sous forme d'un mouvement distinct.
+
+### NFC
+
+- Lire et décoder des données NDEF OpenPrintTag avec Web NFC sur les appareils
+  et navigateurs compatibles.
+- Retrouver et mettre en évidence dans l'inventaire une instance déjà
+  enregistrée grâce à son `instance_uuid`.
+- Préremplir le formulaire d'inscription avec les données lues sur une
+  nouvelle étiquette.
+- La lecture ne modifie pas l'étiquette. MeltStock **n'écrit pas** encore sur
+  les étiquettes NFC.
+
+Un UID NFC n'est pas la même chose qu'un `instance_uuid` OpenPrintTag. Web NFC
+nécessite une connexion HTTPS sécurisée. Le certificat local de MeltStock doit
+également être installé comme autorité de confiance sur le téléphone.
+
+### Interface et langues
+
+- Un tableau de bord donne accès au catalogue et à l'inventaire.
+- L'interface propose un sélecteur de langue compact en allemand, anglais et
+  français.
+- La traduction de l'ensemble de l'interface n'a pas encore été entièrement
+  vérifiée ; certains textes visibles peuvent manquer. Les noms des matériaux
+  et les valeurs du catalogue restent dans la langue des données sources
+  officielles.
+- Des adaptations pour les écrans de différentes tailles existent déjà, mais
+  l'interface reste à optimiser sur les petits écrans, notamment l'inventaire
+  et ses tableaux et formulaires larges.
+
+## Architecture et exploitation
+
+MeltStock repose sur trois services Go :
+
+| Service | Responsabilité |
 |---|---|
-| `web` | Interface commune, orchestration NFC, codec, récupération |
-| `materials` | Catalogue officiel, matériaux locaux, validation des schémas |
-| `inventory` | Instances, alias, emplacements, consommation, mouvements |
+| `web` | Tableau de bord, interfaces du catalogue et de l'inventaire, relais vers les API internes |
+| `materials` | Catalogue en lecture seule, recherche, détails et recherche d'UUID |
+| `inventory` | Instances, métadonnées locales, stock et historique des mouvements dans SQLite |
 
-## Docker Compose
-Par défaut, l'interface web est publiée sur toutes les interfaces réseau de l'hôte Docker au port `8080`. Les appareils du même réseau peuvent ouvrir `http://<ip-de-l-hote-docker>:8080/`. Copiez `.env.example` vers `.env` avant de lancer Compose ; il sélectionne les overlays du catalogue, de la recherche, des UUID et des détails pour ce déploiement. Le snapshot actif du catalogue et ses index générés doivent être présents. Modifiez l'adresse d'écoute ou le port hôte dans `.env`, puis exécutez `docker compose up -d`. Les services matériaux et inventaire restent internes à Docker.
+Docker Compose démarre les services. Par défaut, l'interface web est accessible
+sur le réseau local à `http://<ip-de-l-hote-docker>:8080/` ; l'adresse d'écoute
+et le port peuvent être modifiés dans `.env`. Caddy fournit également un accès
+HTTPS à l'aide d'une autorité de certification locale. L'adresse HTTPS et son
+port sont eux aussi configurables.
 
-Un point d'accès HTTPS est également disponible à `https://<MELTSTOCK_HTTPS_NAME>/` avec l'autorité de certification locale de Caddy. Exportez son certificat racine public avec `docker compose cp https:/data/caddy/pki/authorities/local/root.crt ./meltstock-root-ca.crt`, puis installez ce fichier comme certificat d'autorité approuvée sur chaque appareil ; cela supprime les avertissements du navigateur et active Web NFC. Le nom HTTPS et le port hôte sont configurables dans `.env`. Ne partagez jamais la clé privée Caddy `root.key`.
+Pour le déploiement, copiez `.env.example` vers `.env`. Les extensions Compose
+sélectionnées ainsi que le snapshot actif du catalogue et ses fichiers d'index
+générés doivent être présents sur l'hôte Docker. Exportez le certificat racine
+public avec la commande ci-dessous, puis installez-le sur le téléphone comme
+autorité de certification de confiance :
 
-L'application ne dispose pas encore d'authentification. Limitez l'accès aux réseaux de confiance avec le pare-feu de l'hôte et ne redirigez pas ces ports depuis Internet.
+```sh
+docker compose cp https:/data/caddy/pki/authorities/local/root.crt ./meltstock-root-ca.crt
+```
 
-## Feuille de route
-| Phase | Objectif |
-|---|---|
-| WEB-0 | Documenter l'architecture et les API |
-| WEB-1 | Trois services Docker, communication interne, contrôles de santé |
-| WEB-2 | Catalogue et API matériaux |
-| WEB-3 | Stock d'instances identifiées par UUID |
-| WEB-4 | Interface responsive inspirée du générateur |
-| WEB-5 | Lecteurs NFC interchangeables et lecture |
-| WEB-6 | Écriture NFC sûre, sauvegarde et vérification |
-| WEB-7 | Récupération, diagnostics et synchronisation |
-| WEB-8 | Authentification, HTTPS, migration et validation |
+Ne partagez jamais la clé privée de l'autorité de certification (`root.key`).
+MeltStock ne dispose actuellement ni d'authentification ni de gestion des
+rôles. Limitez l'accès à un réseau de confiance et n'exposez pas ces ports sur
+Internet.
 
-## État actuel
-Le catalogue des matériaux avec recherche et détails, ainsi qu'une interface d'inventaire en trois langues, sont disponibles. Le service d'inventaire dispose d'une persistance SQLite, d'une inscription validée par le catalogue, des mouvements de stock et de la gestion des alias et emplacements. La liste est filtrable et récapitule le stock par emplacement et matériau. L'inventaire peut lire et décoder les enregistrements NDEF OpenPrintTag via Web NFC dans les navigateurs compatibles et les contextes sécurisés. Les instances déjà enregistrées s'ouvrent dans l'inventaire ; les nouveaux tags préremplissent le formulaire d'inscription. La lecture ne modifie pas le tag ; l'écriture et les lecteurs PC/SC dédiés ne sont pas encore disponibles. Les textes de l'interface sont disponibles en allemand, anglais et français ; les noms des matériaux et les données du catalogue restent dans leur langue source officielle.
+## Évolutions à réaliser
 
-## References / Referenzen / Références
-- [OpenPrintTag specification](https://specs.openprinttag.org/#/)
-- [OpenPrintTag generator](https://openprinttag.org/generator/)
-- [OpenPrintTag machine-readable schemas](https://github.com/OpenPrintTag/openprinttag-specification/tree/main/data)
+### Prochaines étapes
+
+1. **Améliorer l'interface mobile :** Adapter l'inventaire, les formulaires, la
+   navigation et les tableaux aux petits écrans de téléphone, puis tester le
+   résultat sur le Pixel 10. L'objectif est d'éviter le défilement horizontal
+   inutile.
+2. **Compléter les traductions :** Vérifier systématiquement tous les textes et
+   messages visibles en allemand, anglais et français, puis ajouter les
+   traductions manquantes.
+3. **Stock initial lors de l'inscription :** Permettre de saisir une quantité
+   initiale facultative au moment de l'inscription d'une instance et de
+   l'enregistrer sous forme d'un mouvement d'ouverture traçable. Ce mouvement
+   doit faire partie de l'inscription, sans étape intermédiaire incomplète.
+4. **Assistant de configuration :** Proposer une configuration simple de l'hôte
+   Docker, de l'adresse d'écoute et des ports. Aujourd'hui, ces valeurs se
+   modifient dans `.env`, en dehors de l'application, puis Compose doit être
+   redémarré.
+
+### Autres évolutions prévues ou à décider
+
+- **Écriture NFC :** N'écrire que des champs OpenPrintTag clairement définis ;
+  présenter un aperçu et une sauvegarde avant l'écriture, puis relire
+  l'étiquette et vérifier le résultat. Les alias, emplacements et stocks
+  restent des données opérationnelles MeltStock. Aucune écriture automatique
+  ou non confirmée n'est prévue.
+- **Exploitation et sécurité :** Concevoir l'authentification et les droits
+  d'accès, la sauvegarde et la restauration des données, ainsi que des mises à
+  jour et migrations traçables avant d'envisager une utilisation hors d'un
+  réseau local de confiance.
+- **Autres lecteurs NFC :** Des lecteurs PC/SC dédiés pourront être ajoutés si
+  de futurs besoins le justifient. Web NFC est le seul lecteur actuellement
+  disponible.
+- **Diagnostic et récupération :** Améliorer les messages d'erreur et ajouter
+  des procédures de récupération pour le catalogue, l'inventaire et le NFC.
+
+Les éléments de cette section ne sont pas tous réalisés ni planifiés à une date
+précise. L'écriture NFC nécessite notamment une étude spécifique et des mesures
+de protection explicites avant toute mise à disposition.
+
+## Règles de gestion des données
+
+- La spécification OpenPrintTag fait autorité pour les données des matériaux
+  et des instances.
+- Un `instance_uuid` identifie une instance physique ; un UID NFC est un
+  identifiant différent.
+- Les alias, emplacements et mouvements de stock sont des données
+  opérationnelles MeltStock, et non des champs OpenPrintTag supplémentaires.
+- Les données du catalogue et des étiquettes ne doivent jamais être
+  silencieusement écrasées par des informations opérationnelles locales.
+
+## Références
+
+- [Spécification OpenPrintTag](https://specs.openprinttag.org/#/)
+- [Générateur OpenPrintTag](https://openprinttag.org/generator/)
+- [Schémas OpenPrintTag lisibles par machine](https://github.com/OpenPrintTag/openprinttag-specification/tree/main/data)
 - [Docker Compose](https://docs.docker.com/compose/)
