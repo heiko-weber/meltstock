@@ -27,13 +27,89 @@ def snapshot(root, name):
         raise ValueError('snapshot must be a real immediate child directory')
     return path
 
+def verify_indexes(path, database_commit):
+    directory = path / 'indexes'
+    if not directory.is_dir() or directory.is_symlink():
+        raise ValueError('snapshot has no derived indexes')
+    manifest_path = directory / 'manifest.json'
+    if not manifest_path.is_file() or manifest_path.is_symlink():
+        raise ValueError('derived index manifest missing or unsafe')
+    manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+    if not isinstance(manifest, dict):
+        raise ValueError('invalid derived index manifest')
+    required = {'material-uuid-index.json', 'material-search-index.json', 'material-details-index.json'}
+    files = manifest.get('files')
+    if (manifest.get('format') != 'meltstock-derived-indexes-v1'
+            or manifest.get('database_git_commit') != database_commit
+            or not isinstance(files, dict) or set(files) != required):
+        raise ValueError('derived index manifest does not match snapshot')
+    loaded = {}
+    for name in required:
+        entry = files[name]
+        if not isinstance(entry, dict):
+            raise ValueError('invalid derived index entry: ' + name)
+        file = directory / name
+        if not file.is_file() or file.is_symlink():
+            raise ValueError('missing or unsafe derived index: ' + name)
+        if file.stat().st_size != entry.get('bytes') or digest(file) != entry.get('sha256'):
+            raise ValueError('derived index checksum mismatch: ' + name)
+        loaded[name] = json.loads(file.read_text(encoding='utf-8'))
+
+    uuid_index = loaded['material-uuid-index.json']
+    search_index = loaded['material-search-index.json']
+    details_index = loaded['material-details-index.json']
+    if not isinstance(uuid_index, dict):
+        raise ValueError('invalid UUID index')
+    active = uuid_index.get('active')
+    if uuid_index.get('format') != 'meltstock-catalog-index-v1' or not isinstance(active, list):
+        raise ValueError('invalid UUID index')
+    material_uuids = set()
+    for entry in active:
+        if not isinstance(entry, dict) or not isinstance(entry.get('entity'), str):
+            raise ValueError('invalid UUID index entry')
+        if entry['entity'] == 'materials':
+            uid = entry.get('uuid')
+            if not isinstance(uid, str):
+                raise ValueError('material UUID entry has no UUID')
+            material_uuids.add(uid.lower())
+    if not isinstance(search_index, dict):
+        raise ValueError('invalid material search index')
+    if search_index.get('format') != 'meltstock-material-search-v1':
+        raise ValueError('invalid material search index')
+    if (search_index.get('database_git_commit') != database_commit
+            or search_index.get('uuid_index_sha256') != digest(directory / 'material-uuid-index.json')):
+        raise ValueError('search index does not match catalog snapshot')
+    search_items = search_index.get('items')
+    if not isinstance(search_items, list):
+        raise ValueError('search index material set mismatch')
+    search_uuids = set()
+    for item in search_items:
+        if not isinstance(item, dict) or not isinstance(item.get('uuid'), str):
+            raise ValueError('invalid search index entry')
+        search_uuids.add(item['uuid'].lower())
+    if (search_index.get('count') != len(material_uuids)
+            or len(search_items) != len(material_uuids)
+            or search_uuids != material_uuids):
+        raise ValueError('search index material set mismatch')
+    if not isinstance(details_index, dict):
+        raise ValueError('invalid material details index')
+    records = details_index.get('records')
+    if (details_index.get('format') != 'meltstock-material-details-v1'
+            or not isinstance(records, dict) or any(not isinstance(uid, str) for uid in records)
+            or details_index.get('count') != len(material_uuids)
+            or len(records) != len(material_uuids)
+            or {uid.lower() for uid in records} != material_uuids):
+        raise ValueError('details index material set mismatch')
+
 def verify(root, name):
     path = snapshot(root, name)
     manifest_path = path / 'manifest.json'
     if manifest_path.is_symlink():
         raise ValueError('manifest symlink refused')
     manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
-    if manifest.get('format') != 'meltstock-catalog-snapshot-v1' or manifest.get('validation') != 'official-validator-passed':
+    if (not isinstance(manifest, dict)
+            or manifest.get('format') != 'meltstock-catalog-snapshot-v1'
+            or manifest.get('validation') != 'official-validator-passed'):
         raise ValueError('manifest format or validation marker invalid')
     counts = manifest.get('counts')
     if not isinstance(counts, dict) or set(counts) != ENTITIES:
@@ -44,6 +120,8 @@ def verify(root, name):
     actual_counts = {name: 0 for name in ENTITIES}
     seen = set()
     for entry in files:
+        if not isinstance(entry, dict):
+            raise ValueError('invalid manifest file entry')
         rel = entry.get('path')
         if not isinstance(rel, str):
             raise ValueError('invalid manifest path')
@@ -72,6 +150,7 @@ def verify(root, name):
             actual_files.add(f.relative_to(path / 'data').as_posix())
     if actual_files != seen:
         raise ValueError('unlisted YAML files in snapshot')
+    verify_indexes(path, manifest.get('database_git_commit'))
     return manifest
 
 def pointer(root, name):

@@ -99,6 +99,44 @@ certification de confiance :
 docker compose cp https:/data/caddy/pki/authorities/local/root.crt ./meltstock-root-ca.crt
 ```
 
+### Mettre à jour le catalogue
+
+La mise à jour du catalogue s'effectue à l'aide d'un outil de maintenance sur
+l'hôte Docker, et non depuis l'interface web. Le registre
+`config/catalog-sources.json` permet de choisir le catalogue officiel
+OpenPrintTag (`official`) ou sa version corrigée (`rosa3d-corrected`) ; la
+version corrigée est sélectionnée par défaut. Cet aperçu vérifie le checkout
+local existant sans récupérer de changements ni créer de snapshot :
+
+```sh
+python3 tools/prepare-catalog-source.py --source official
+```
+
+Pour effectuer la mise à jour, avancez le checkout propre sélectionné par
+fast-forward et créez un snapshot validé, mais encore inactif :
+
+```sh
+python3 tools/prepare-catalog-source.py --source official --fetch --prepare
+```
+
+Remplacez `official` par `rosa3d-corrected` pour utiliser la source corrigée.
+L'outil refuse les changements de schéma et les checkouts qui ne peuvent pas
+être mis à jour par fast-forward. Après vérification du snapshot, remplacez
+`NAME` par le nom affiché par l'outil :
+
+```sh
+python3 tools/catalog-switch.py verify --name NAME
+python3 tools/catalog-switch.py activate --name NAME
+docker compose up -d --force-recreate materials
+```
+
+Pour revenir en arrière, recréez également le service après le changement :
+
+```sh
+python3 tools/catalog-switch.py rollback
+docker compose up -d --force-recreate materials
+```
+
 Ne partagez jamais la clé privée de l'autorité de certification (`root.key`).
 MeltStock ne dispose actuellement ni d'authentification ni de gestion des
 rôles. Limitez l'accès à un réseau de confiance et n'exposez pas ces ports sur

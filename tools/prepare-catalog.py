@@ -13,11 +13,15 @@ def digest(path):
 def git(repo,*args):
     return subprocess.check_output(['git','-C',str(repo),*args],text=True).strip()
 
-def prepare(repo, destination, commit, allow_count_change=False):
+def prepare(repo, destination, commit, allow_count_change=False,
+            source_id=None, source_repository=None, source_branch=None):
     repo=repo.resolve(); destination=destination.resolve()
     if not repo.is_dir():raise RuntimeError('catalog repository not found')
     if destination.exists():raise RuntimeError('snapshot destination already exists; refusing overwrite')
     if repo in destination.parents or destination in repo.parents:raise RuntimeError('snapshot and source must be separate')
+    source_values=(source_id,source_repository,source_branch)
+    if any(value is not None for value in source_values) and not all(source_values):
+        raise RuntimeError('source ID, repository, and branch must be provided together')
     if git(repo,'status','--porcelain'):raise RuntimeError('catalog working tree is dirty; refusing snapshot')
     revision=git(repo,'rev-parse','HEAD')
     schema=(repo/'openprinttag'/'.schema-version').read_text().strip()
@@ -53,6 +57,8 @@ def prepare(repo, destination, commit, allow_count_change=False):
                   'database_git_commit':revision,'schema_git_commit':commit,'counts':counts,
                   'total_files':len(entries),'validation':'official-validator-passed',
                   'created_utc':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),'files':entries}
+        if source_id is not None:
+            manifest['source']={'id':source_id,'repository':source_repository,'branch':source_branch}
         payload=(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n').encode()
         (staging/'manifest.json').write_bytes(payload)
         (staging/'manifest.json').chmod(0o444)
@@ -68,8 +74,12 @@ def main():
     p.add_argument('--out',required=True)
     p.add_argument('--schema-commit',default='a517652d11e7d7dda5161f4a40aa3d3e8597850d')
     p.add_argument('--allow-count-change',action='store_true')
+    p.add_argument('--source-id')
+    p.add_argument('--source-repository')
+    p.add_argument('--source-branch')
     a=p.parse_args()
-    counts,total=prepare(pathlib.Path(a.repo),pathlib.Path(a.out),a.schema_commit,a.allow_count_change)
+    counts,total=prepare(pathlib.Path(a.repo),pathlib.Path(a.out),a.schema_commit,a.allow_count_change,
+                         a.source_id,a.source_repository,a.source_branch)
     print('Prepared, NOT activated:',a.out)
     print('Total:',total,'Counts:',counts)
     print('No Docker volume or running service was modified.')

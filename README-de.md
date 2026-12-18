@@ -96,6 +96,44 @@ Smartphone als vertrauenswürdige Zertifizierungsstelle installiert werden:
 docker compose cp https:/data/caddy/pki/authorities/local/root.crt ./meltstock-root-ca.crt
 ```
 
+### Katalog aktualisieren
+
+Der Katalog wird über ein Wartungswerkzeug auf dem Dockerhost aktualisiert,
+nicht über die Weboberfläche. In `config/catalog-sources.json` sind der
+offizielle OpenPrintTag-Katalog (`official`) und die korrigierte Fassung
+(`rosa3d-corrected`) auswählbar. Standardmäßig ist die korrigierte Fassung
+eingestellt. Die Vorschau prüft den vorhandenen lokalen Checkout, ohne ihn
+abzurufen oder einen Snapshot anzulegen:
+
+```sh
+python3 tools/prepare-catalog-source.py --source official
+```
+
+Für ein Update den gewünschten Checkout sauber und per Fast-Forward abrufen und
+einen validierten, zunächst inaktiven Snapshot erzeugen:
+
+```sh
+python3 tools/prepare-catalog-source.py --source official --fetch --prepare
+```
+
+`--source` kann durch `rosa3d-corrected` ersetzt werden. Das Werkzeug lehnt
+Schemaänderungen und nicht per Fast-Forward aktualisierbare Checkouts ab. Nach
+Prüfung des erzeugten Snapshots den ausgegebenen Namen anstelle von `NAME`
+einsetzen:
+
+```sh
+python3 tools/catalog-switch.py verify --name NAME
+python3 tools/catalog-switch.py activate --name NAME
+docker compose up -d --force-recreate materials
+```
+
+Für einen Rollback anschließend den Dienst ebenfalls neu erstellen:
+
+```sh
+python3 tools/catalog-switch.py rollback
+docker compose up -d --force-recreate materials
+```
+
 Den privaten Schlüssel der Zertifizierungsstelle (`root.key`) niemals
 weitergeben. MeltStock hat derzeit keine Anmeldung und keine Rollenverwaltung.
 Der Zugriff muss daher auf ein vertrauenswürdiges Netzwerk beschränkt bleiben;

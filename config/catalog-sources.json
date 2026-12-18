@@ -1,0 +1,20 @@
+{
+  "format": "meltstock-catalog-sources-v1",
+  "default_source": "rosa3d-corrected",
+  "sources": {
+    "official": {
+      "label": "Offizieller OpenPrintTag-Katalog",
+      "repository": "https://github.com/OpenPrintTag/openprinttag-database.git",
+      "branch": "main-pr",
+      "local_checkout": "reference/openprinttag-database",
+      "schema_commit": "a517652d11e7d7dda5161f4a40aa3d3e8597850d"
+    },
+    "rosa3d-corrected": {
+      "label": "Korrigierter MeltStock-Katalog",
+      "repository": "https://github.com/heiko-weber/openprinttag-database.git",
+      "branch": "fix/rosa3d-abs-matt-duplicates",
+      "local_checkout": "reference/openprinttag-database-pr",
+      "schema_commit": "a517652d11e7d7dda5161f4a40aa3d3e8597850d"
+    }
+  }
+}

@@ -1,16 +1,12 @@
-# Explicit opt-in. Bind the active catalog snapshot and its generated search,
-# UUID, and details indexes. Recreate materials after changing the snapshot.
+# Explicit opt-in. Mount the active catalog snapshot, including its validated
+# search, UUID, and details indexes. Recreate materials after switching.
 services:
   materials:
     environment:
-      MATERIALS_DIR: /catalog-materials
-      MATERIALS_SEARCH_INDEX: /search-index/material-search-rosa3d-cleaned.json
-      MATERIALS_UUID_INDEX: /catalog-index/material-uuid-index-rosa3d-cleaned.json
+      MATERIALS_DIR: /catalog/current/data/materials
+      MATERIALS_SEARCH_INDEX: /catalog/current/indexes/material-search-index.json
+      MATERIALS_UUID_INDEX: /catalog/current/indexes/material-uuid-index.json
       MATERIALS_CATALOG_ROOT: /catalog/current/data
-      MATERIALS_DETAILS_INDEX: /details/material-details-rosa3d-cleaned.json
+      MATERIALS_DETAILS_INDEX: /catalog/current/indexes/material-details-index.json
     volumes:
-      - ./catalog-snapshots/current/data/materials:/catalog-materials:ro
-      - ./material-search-rosa3d-cleaned.json:/search-index/material-search-rosa3d-cleaned.json:ro
       - ./catalog-snapshots:/catalog:ro
-      - ./material-uuid-index-rosa3d-cleaned.json:/catalog-index/material-uuid-index-rosa3d-cleaned.json:ro
-      - ./material-details-rosa3d-cleaned.json:/details/material-details-rosa3d-cleaned.json:ro

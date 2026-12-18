@@ -90,6 +90,42 @@ install it on the phone as a trusted certificate authority:
 docker compose cp https:/data/caddy/pki/authorities/local/root.crt ./meltstock-root-ca.crt
 ```
 
+### Updating the catalog
+
+Catalog updates use a maintenance tool on the Docker host, not the web UI. The
+source registry in `config/catalog-sources.json` lets you choose the official
+OpenPrintTag catalog (`official`) or the corrected version
+(`rosa3d-corrected`); the corrected version is the default. This preview checks
+the existing local checkout without fetching changes or creating a snapshot:
+
+```sh
+python3 tools/prepare-catalog-source.py --source official
+```
+
+To update, fast-forward the selected clean checkout and create a validated,
+inactive snapshot:
+
+```sh
+python3 tools/prepare-catalog-source.py --source official --fetch --prepare
+```
+
+Replace `official` with `rosa3d-corrected` to use the corrected source. The tool
+refuses schema changes and checkouts that cannot be fast-forwarded. After
+reviewing the snapshot, replace `NAME` with the name printed by the tool:
+
+```sh
+python3 tools/catalog-switch.py verify --name NAME
+python3 tools/catalog-switch.py activate --name NAME
+docker compose up -d --force-recreate materials
+```
+
+To roll back, recreate the service after switching back:
+
+```sh
+python3 tools/catalog-switch.py rollback
+docker compose up -d --force-recreate materials
+```
+
 Never share the certificate authority's private key (`root.key`). MeltStock
 currently has no authentication or role management. Restrict access to a
 trusted network; do not expose these ports to the public internet.
