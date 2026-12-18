@@ -29,7 +29,7 @@ The services are designed to communicate through versioned internal HTTP APIs, w
 
 ## Current status
 
-The materials catalog has search and detail views, and the dashboard links to a trilingual inventory UI. Inventory persists in SQLite and supports catalog-validated instance registration, stock movements, per-instance aliases and locations, filtering, and summaries by location and material. The inventory can read OpenPrintTag NDEF records through Web NFC on supported browsers in secure contexts, decode the payload and prefill instance registration. Reading is read-only; tag writing and dedicated PC/SC reader backends are not available yet. UI text is available in German, English, and French; official catalog values remain in their source language.
+The materials catalog has search and detail views, and the dashboard links to a trilingual inventory UI. Inventory persists in SQLite and supports catalog-validated instance registration, stock movements, per-instance aliases and locations, filtering, and summaries by location and material. The inventory can read OpenPrintTag NDEF records through Web NFC on supported browsers in secure contexts and decode the payload. Scans open an existing inventory instance or prefill registration for a new one. Reading is read-only; tag writing and dedicated PC/SC reader backends are not available yet. UI text is available in German, English, and French; official catalog values remain in their source language.
 
 ## Roadmap and detailed design
 

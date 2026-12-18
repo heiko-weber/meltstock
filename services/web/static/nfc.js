@@ -233,6 +233,17 @@ function scanErrorKey(error){
   if(error?.name==='NotSupportedError')return 'nfcUnsupported';
   return 'nfcReadFailed';
 }
+async function isInstanceRegistered(uuid){
+  let response;
+  try{response=await fetch('/api/inventory/instances/'+encodeURIComponent(uuid),{headers:{Accept:'application/json'}})}
+  catch(error){console.error('OpenPrintTag inventory lookup failed',error);fail('nfcInventoryLookupFailed')}
+  if(response.status===404)return false;
+  if(!response.ok)fail('nfcInventoryLookupFailed');
+  let instance;
+  try{instance=await response.json()}catch{fail('nfcInventoryLookupFailed')}
+  if(String(instance.instance_uuid||'').toLowerCase()!==uuid.toLowerCase())fail('nfcInventoryLookupFailed');
+  return true;
+}
 async function handleReading(event){
   try{
     const records=Array.from(event.message?.records||[]);
@@ -240,6 +251,12 @@ async function handleReading(event){
     if(!record)fail('nfcUnsupportedTag');
     const fields=await decodePayload(record.data,event.serialNumber);
     renderFields(fields);
+    if(fields.instanceUUID&&await isInstanceRegistered(fields.instanceUUID)){
+      const focused=await window.meltstockInventory?.focusInstanceByUUID(fields.instanceUUID);
+      if(!focused)fail('nfcInventoryFocusFailed');
+      setStatus('nfcInstanceAlreadyRegistered','success');
+      return;
+    }
     $('instance-uuid').value=fields.instanceUUID||'';
     $('package-uuid').value=fields.packageUUID||'';
     setMaterialSearch('');
