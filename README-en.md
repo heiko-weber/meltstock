@@ -1,6 +1,6 @@
 # meltstock
 
-**Project description and roadmap | current status: WEB-3a.2d**
+**Project description and roadmap | current status: WEB-5a**
 
 [Deutsch](README-de.md) | [English](README-en.md) | [Français](README-fr.md)
 
@@ -13,7 +13,7 @@ Browser-based platform for all consumables supported by OpenPrintTag, with a res
 - Human-readable aliases and movement journals are separate operational metadata.
 - Support filament, resin, pellets, powder, and other specified material classes.
 - Capability-driven NFC backends: ACR1552, other PC/SC readers, Web NFC for NDEF, and potentially a native mobile bridge.
-- No automatic NFC retry. Keep the Fyne application working during migration.
+- No automatic NFC retries, to avoid unintended tag operations.
 
 ## Services
 | Container | Responsibility |
@@ -36,7 +36,7 @@ Browser-based platform for all consumables supported by OpenPrintTag, with a res
 | WEB-8 | Authentication, HTTPS, migration and acceptance |
 
 ## Current status
-The materials catalog and its search/detail views, plus a trilingual inventory UI, are available. The inventory service has SQLite persistence, read-only instance endpoints, and registration that checks instance UUIDs and validates material and package UUIDs against the active catalog. Stock movements and NFC features are still missing. UI text is available in German, English, and French; material names and catalog values remain in their official source language. The existing Fyne application remains separate.
+The materials catalog and its search/detail views, plus a trilingual inventory UI, are available. The inventory service has SQLite persistence, catalog-validated registration, stock movements, and per-instance aliases and locations. The inventory list is filterable and summarizes stock by location and material. The inventory can read and decode OpenPrintTag NDEF records through Web NFC in supported browsers and secure contexts, then prefill instance registration. Reading does not change the tag; writing and dedicated PC/SC readers are not available yet. UI text is available in German, English, and French; material names and catalog values remain in their official source language.
 
 ## References / Referenzen / Références
 - [OpenPrintTag specification](https://specs.openprinttag.org/#/)

@@ -1,6 +1,6 @@
 # meltstock
 
-**Projektbeschreibung und Umsetzungsplan | aktueller Stand: WEB-3a.2d**
+**Projektbeschreibung und Umsetzungsplan | aktueller Stand: WEB-5a**
 
 [Deutsch](README-de.md) | [English](README-en.md) | [Français](README-fr.md)
 
@@ -13,7 +13,7 @@ Browserbasierte Plattform für alle von OpenPrintTag unterstützten Verbrauchsma
 - Menschlich lesbare Aliase und Bewegungsjournal sind separate Betriebsmetadaten.
 - Filament, Resin, Pellets, Pulver und weitere spezifizierte Materialklassen.
 - NFC-Reader über Capability-basierte Backends; ACR1552, weitere PC/SC-Reader, Web NFC für NDEF und ggf. native Mobile Bridge.
-- Kein automatischer NFC-Retry. Fyne bleibt während der Migration funktionsfähig.
+- Keine automatischen NFC-Wiederholungen, damit keine unbeabsichtigten Tag-Operationen ausgelöst werden.
 
 ## Dienste
 | Container | Verantwortung |
@@ -36,7 +36,7 @@ Browserbasierte Plattform für alle von OpenPrintTag unterstützten Verbrauchsma
 | WEB-8 | Authentifizierung, HTTPS, Migration, Abnahme |
 
 ## Stand
-Der Materialkatalog samt Such-/Detailansichten und eine dreisprachige Inventaroberfläche sind vorhanden. Der Inventardienst bietet SQLite-Persistenz, lesende Instanz-Endpunkte und eine Registrierung, die Instanz-UUIDs prüft sowie Material- und Paket-UUIDs gegen den aktiven Katalog validiert. Bewegungen und NFC-Funktionen fehlen noch. UI-Texte sind auf Deutsch, Englisch und Französisch verfügbar; Materialnamen und Katalogwerte bleiben in der offiziellen Quellsprache. Die vorhandene Fyne-Version bleibt separat erhalten.
+Der Materialkatalog samt Such-/Detailansichten und eine dreisprachige Inventaroberfläche sind vorhanden. Der Inventardienst bietet SQLite-Persistenz, Instanzregistrierung mit Katalogvalidierung, Bewegungsverlauf sowie Alias- und Lagerortpflege. Die Inventarliste kann gefiltert werden und fasst Bestände nach Lagerort und Material zusammen. Das Inventar kann OpenPrintTag-NDEF-Datensätze mit Web NFC in unterstützten Browsern über eine sichere Verbindung lesen, dekodieren und die Instanzregistrierung vorausfüllen. Das Lesen verändert den Tag nicht; Schreiben und dedizierte PC/SC-Reader sind noch nicht verfügbar. UI-Texte sind auf Deutsch, Englisch und Französisch verfügbar; Materialnamen und Katalogwerte bleiben in der offiziellen Quellsprache.
 
 ## References / Referenzen / Références
 - [OpenPrintTag specification](https://specs.openprinttag.org/#/)

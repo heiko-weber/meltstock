@@ -31,7 +31,7 @@ func main() {
 				statuses[name] = "unhealthy"
 			}
 		}
-		jsonReply(w, http.StatusOK, map[string]any{"service": "meltstock-web", "dependencies": statuses, "nfc": "disabled-in-web1"})
+		jsonReply(w, http.StatusOK, map[string]any{"service": "meltstock-web", "dependencies": statuses, "nfc": "web-nfc-read-only"})
 	})
 	addI18nRoutes(mux)
 	addMaterialsPage(mux, materials)

@@ -79,6 +79,7 @@ func TestInventoryPageAndProxy(t *testing.T) {
 	for path, expected := range map[string]string{
 		"/inventory":    "Material inventory",
 		"/inventory.js": "registerInstance",
+		"/nfc.js":       "application/vnd.openprinttag",
 		"/":             "Open inventory",
 	} {
 		w := httptest.NewRecorder()
@@ -153,6 +154,10 @@ func TestInventoryTranslationsCoverPageAndScript(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	nfcScript, err := inventoryPage.ReadFile("static/nfc.js")
+	if err != nil {
+		t.Fatal(err)
+	}
 	home, err := homePage.ReadFile("static/index.html")
 	if err != nil {
 		t.Fatal(err)
@@ -168,7 +173,7 @@ func TestInventoryTranslationsCoverPageAndScript(t *testing.T) {
 	keyPattern := regexp.MustCompile(`(?:data-i18n(?:-[a-z-]+)?|\bt)\s*(?:=|\()\s*["']([A-Za-z0-9_]+)["']`)
 	mapValuePattern := regexp.MustCompile(`:\s*'([A-Za-z0-9_]+)'`)
 	keys := map[string]bool{}
-	for _, source := range [][]byte{page, script, home, materials} {
+	for _, source := range [][]byte{page, script, nfcScript, home, materials} {
 		for _, match := range keyPattern.FindAllSubmatch(source, -1) {
 			keys[string(match[1])] = true
 		}
@@ -200,6 +205,7 @@ func TestInventoryTranslationsCoverPageAndScript(t *testing.T) {
 		"errorChooseMaterial", "materialSearchUnavailable", "uuidGenerated", "uuidGenerationUnavailable",
 		"materialCount", "materialCountOne", "instanceCount", "instanceCountOne",
 		"pageNumber", "colorLabel", "unspecified", "sourceField",
+		"nfcPermissionDenied", "nfcUnsupported", "nfcSecureContext", "nfcReadFailed",
 	} {
 		keys[key] = true
 	}

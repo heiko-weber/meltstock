@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-//go:embed static/inventory.html static/inventory.js
+//go:embed static/inventory.html static/inventory.js static/nfc.js
 var inventoryPage embed.FS
 var inventoryUUID = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$`)
 
@@ -29,6 +29,16 @@ func addInventoryPage(mux *http.ServeMux, inventoryBase string) {
 	})
 	mux.HandleFunc("GET /inventory.js", func(w http.ResponseWriter, r *http.Request) {
 		data, err := inventoryPage.ReadFile("static/inventory.js")
+		if err != nil {
+			http.Error(w, "script unavailable", http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		_, _ = w.Write(data)
+	})
+	mux.HandleFunc("GET /nfc.js", func(w http.ResponseWriter, r *http.Request) {
+		data, err := inventoryPage.ReadFile("static/nfc.js")
 		if err != nil {
 			http.Error(w, "script unavailable", http.StatusInternalServerError)
 			return

@@ -1,6 +1,6 @@
 # meltstock
 
-**Description du projet et feuille de route | état actuel : WEB-3a.2d**
+**Description du projet et feuille de route | état actuel : WEB-5a**
 
 [Deutsch](README-de.md) | [English](README-en.md) | [Français](README-fr.md)
 
@@ -13,7 +13,7 @@ Plateforme accessible par navigateur pour tous les consommables pris en charge p
 - Les alias lisibles et le journal des mouvements sont des métadonnées d'exploitation séparées.
 - Filaments, résines, granulés, poudres et autres classes de matériaux spécifiées.
 - Backends NFC déclarant leurs capacités : ACR1552, autres lecteurs PC/SC, Web NFC pour NDEF et éventuellement passerelle mobile native.
-- Aucune nouvelle tentative NFC automatique. Conserver l'application Fyne pendant la migration.
+- Aucune nouvelle tentative NFC automatique, afin d'éviter toute opération involontaire sur une étiquette.
 
 ## Services
 | Conteneur | Responsabilité |
@@ -36,7 +36,7 @@ Plateforme accessible par navigateur pour tous les consommables pris en charge p
 | WEB-8 | Authentification, HTTPS, migration et validation |
 
 ## État actuel
-Le catalogue des matériaux avec recherche et détails, ainsi qu'une interface d'inventaire en trois langues, sont disponibles. Le service d'inventaire dispose d'une persistance SQLite, d'endpoints de lecture et d'une inscription qui vérifie les UUID d'instance et valide les UUID de matériaux et de conditionnements dans le catalogue actif. Les mouvements de stock et les fonctions NFC restent à faire. Les textes de l'interface sont disponibles en allemand, anglais et français ; les noms des matériaux et les données du catalogue restent dans leur langue source officielle. L'application Fyne reste indépendante.
+Le catalogue des matériaux avec recherche et détails, ainsi qu'une interface d'inventaire en trois langues, sont disponibles. Le service d'inventaire dispose d'une persistance SQLite, d'une inscription validée par le catalogue, des mouvements de stock et de la gestion des alias et emplacements. La liste est filtrable et récapitule le stock par emplacement et matériau. L'inventaire peut lire et décoder les enregistrements NDEF OpenPrintTag via Web NFC dans les navigateurs compatibles et les contextes sécurisés, puis préremplir l'inscription d'une instance. La lecture ne modifie pas le tag ; l'écriture et les lecteurs PC/SC dédiés ne sont pas encore disponibles. Les textes de l'interface sont disponibles en allemand, anglais et français ; les noms des matériaux et les données du catalogue restent dans leur langue source officielle.
 
 ## References / Referenzen / Références
 - [OpenPrintTag specification](https://specs.openprinttag.org/#/)
