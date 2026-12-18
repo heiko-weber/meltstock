@@ -1,5 +1,8 @@
 {
   "language": "Langue",
+  "languageGerman": "Allemand",
+  "languageEnglish": "Anglais",
+  "languageFrench": "Français",
   "materials": "Matériaux",
   "dashboard": "Tableau de bord",
   "title": "Découvrir les matériaux",

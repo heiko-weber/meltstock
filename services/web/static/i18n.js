@@ -167,8 +167,12 @@
             const value=replaceExact(text);
             if(value!==text)node.textContent=node.textContent.replace(text,value);
         }
-        const select=document.getElementById('meltstock-language');
-        if(select)select.value=lang;
+        const switcher=document.getElementById('meltstock-language');
+        if(switcher){
+            for(const button of switcher.querySelectorAll('button[data-language]')){
+                button.setAttribute('aria-pressed',String(button.dataset.language===lang));
+            }
+        }
     }
     async function setLanguage(code,persist){
         if(!supported.includes(code))code='en';
@@ -183,19 +187,33 @@
     }
     window.meltstockI18n={t,language:()=>lang};
     function setup(){
-        const select=document.createElement('select');
-        select.id='meltstock-language';
-        select.setAttribute('aria-label','Language / Sprache / Langue');
-        for(const [value,label] of [['de','Deutsch'],['en','English'],['fr','Français']]){
-            const option=document.createElement('option');
-            option.value=value;
-            option.textContent=label;
-            select.append(option);
+        const style=document.createElement('style');
+        style.textContent='.language-switcher{display:flex;align-items:center;gap:3px;margin-left:auto;flex:none}.language-switcher button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:1.15rem;line-height:1;cursor:pointer}.language-switcher button:hover,.language-switcher button[aria-pressed="true"]{background:var(--soft)}.language-switcher button[aria-pressed="true"]{border-color:var(--line)}.language-switcher button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}';
+        document.head.append(style);
+        const switcher=document.createElement('div');
+        switcher.id='meltstock-language';
+        switcher.className='language-switcher';
+        switcher.setAttribute('role','group');
+        switcher.dataset.i18nAriaLabel='language';
+        switcher.setAttribute('aria-label',t('language'));
+        for(const [code,flag,labelKey] of [['de','🇩🇪','languageGerman'],['en','🇬🇧','languageEnglish'],['fr','🇫🇷','languageFrench']]){
+            const button=document.createElement('button');
+            button.type='button';
+            button.dataset.language=code;
+            button.dataset.i18nAriaLabel=labelKey;
+            button.dataset.i18nTitle=labelKey;
+            button.setAttribute('aria-label',t(labelKey));
+            button.setAttribute('aria-pressed',String(code===lang));
+            button.title=t(labelKey);
+            const icon=document.createElement('span');
+            icon.setAttribute('aria-hidden','true');
+            icon.textContent=flag;
+            button.append(icon);
+            button.addEventListener('click',()=>setLanguage(code,true).catch(console.error));
+            switcher.append(button);
         }
-        select.style.cssText='min-height:40px;border-radius:8px;padding:6px;margin-left:auto';
         const top=document.querySelector('.top .shell')||document.body;
-        top.append(select);
-        select.addEventListener('change',()=>setLanguage(select.value,true).catch(console.error));
+        top.append(switcher);
         window.addEventListener('click',event=>{
             if(!(event.target instanceof Element))return;
             const button=event.target.closest('.card button');

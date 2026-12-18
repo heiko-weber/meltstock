@@ -1,5 +1,8 @@
 {
   "language": "Language",
+  "languageGerman": "German",
+  "languageEnglish": "English",
+  "languageFrench": "French",
   "materials": "Materials",
   "dashboard": "Dashboard",
   "title": "Discover materials",
