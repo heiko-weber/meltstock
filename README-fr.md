@@ -108,6 +108,19 @@ premier workflow, passez `meltstock-web`, `meltstock-materials` et
 `meltstock-inventory` à **Packages → Package settings → Change visibility →
 Public**. GitHub ne permet pas de rendre privé un package déjà public.
 
+Si des images précédentes ont créé des volumes `/data` appartenant à root et que
+les services échouent avec `permission denied`, corrigez le propriétaire des
+répertoires des volumes sans supprimer les données :
+
+```sh
+docker run --rm --user 0 --volumes-from meltstock-inventory-1 --entrypoint sh ghcr.io/heiko-weber/meltstock-inventory:latest -c 'chown app:app /data'
+docker run --rm --user 0 --volumes-from meltstock-materials-1 --entrypoint sh ghcr.io/heiko-weber/meltstock-materials:latest -c 'chown app:app /data'
+docker compose up -d
+```
+
+Ces commandes ne modifient que les répertoires racine des volumes, pas les
+propriétaires des fichiers existants.
+
 L'overlay du catalogue sélectionné, le snapshot actif et ses fichiers d'index
 générés doivent être présents sur l'hôte Docker. Exportez le certificat racine
 public avec la commande ci-dessous, puis installez-le sur le téléphone comme

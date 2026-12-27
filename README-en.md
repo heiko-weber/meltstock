@@ -100,6 +100,19 @@ public pulls, after the first workflow run change `meltstock-web`,
 settings → Change visibility → Public**. GitHub does not allow changing a
 public package back to private.
 
+If older images have already created root-owned `/data` volumes and the
+services fail with `permission denied`, correct the volume directory owners
+without deleting data:
+
+```sh
+docker run --rm --user 0 --volumes-from meltstock-inventory-1 --entrypoint sh ghcr.io/heiko-weber/meltstock-inventory:latest -c 'chown app:app /data'
+docker run --rm --user 0 --volumes-from meltstock-materials-1 --entrypoint sh ghcr.io/heiko-weber/meltstock-materials:latest -c 'chown app:app /data'
+docker compose up -d
+```
+
+These commands change only the volume root directories, not the ownership of
+existing files.
+
 The selected catalog overlay, active catalog snapshot, and generated index
 files must be available on the Docker host. Export the public root certificate
 with the command below and install it on the phone as a trusted certificate

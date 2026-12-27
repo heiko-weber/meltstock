@@ -105,6 +105,19 @@ und `meltstock-inventory` nach dem ersten Workflow-Lauf
 unter **Packages → Package settings → Change visibility → Public** freigegeben
 werden. Diese Umstellung auf öffentlich ist bei GitHub nicht rückgängig zu machen.
 
+Falls ältere Images bereits `/data`-Volumes mit Root-Besitz angelegt haben und
+die Dienste mit `permission denied` starten, lässt sich der Besitzer des
+jeweiligen Volume-Verzeichnisses ohne Löschen der Daten korrigieren:
+
+```sh
+docker run --rm --user 0 --volumes-from meltstock-inventory-1 --entrypoint sh ghcr.io/heiko-weber/meltstock-inventory:latest -c 'chown app:app /data'
+docker run --rm --user 0 --volumes-from meltstock-materials-1 --entrypoint sh ghcr.io/heiko-weber/meltstock-materials:latest -c 'chown app:app /data'
+docker compose up -d
+```
+
+Diese Befehle ändern nur das Volume-Wurzelverzeichnis, nicht die Besitzer
+vorhandener Dateien.
+
 Das ausgewählte Katalog-Overlay sowie der aktive Katalog-Snapshot samt
 erzeugten Indexdateien müssen auf dem Dockerhost vorhanden sein. Das öffentliche
 Stammzertifikat kann mit folgendem Befehl exportiert und anschließend auf dem
