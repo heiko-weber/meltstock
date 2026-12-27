@@ -81,10 +81,29 @@ local network at `http://<docker-host-ip>:8080/`; the bind address and port can
 be changed in `.env`. Caddy also provides HTTPS using a local certificate
 authority. The HTTPS address and port are configurable as well.
 
-For deployment, copy `.env.example` to `.env`. The selected catalog overlay,
-the active catalog snapshot, and its generated index files must be available on
-the Docker host. Export the public root certificate with the command below and
-install it on the phone as a trusted certificate authority:
+The three MeltStock containers are published to GitHub Container Registry
+(GHCR) for every version tag matching `v*`. To run the prebuilt images, copy
+`.env.example` to `.env`, set `MELTSTOCK_IMAGE_TAG` to a version such as
+`v0.1.0`, and start the services:
+
+```sh
+docker compose pull
+docker compose up -d --no-build
+```
+
+`latest` is the default. To build from the local checkout instead, run
+`docker compose up -d --build`. The images contain only the services; the
+active catalog snapshot and its index files must still be present on the Docker
+host. GitHub creates newly published container packages as private. To allow
+public pulls, after the first workflow run change `meltstock-web`,
+`meltstock-materials`, and `meltstock-inventory` under **Packages → Package
+settings → Change visibility → Public**. GitHub does not allow changing a
+public package back to private.
+
+The selected catalog overlay, active catalog snapshot, and generated index
+files must be available on the Docker host. Export the public root certificate
+with the command below and install it on the phone as a trusted certificate
+authority:
 
 ```sh
 docker compose cp https:/data/caddy/pki/authorities/local/root.crt ./meltstock-root-ca.crt

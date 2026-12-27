@@ -86,9 +86,27 @@ Bind-Adresse und der Port lassen sich über `.env` ändern. Zusätzlich stellt
 Caddy HTTPS über eine lokale Zertifizierungsstelle bereit. Die HTTPS-Adresse und
 der HTTPS-Port sind ebenfalls konfigurierbar.
 
-Für den Betrieb wird `.env.example` nach `.env` kopiert. Das ausgewählte
-Katalog-Overlay sowie der aktive Katalog-Snapshot samt erzeugten Indexdateien
-müssen auf dem Dockerhost vorhanden sein. Das öffentliche
+Die drei MeltStock-Container werden bei jedem Versions-Tag `v*` nach GitHub
+Container Registry (GHCR) veröffentlicht. Für den Betrieb mit den vorgebauten
+Images `.env.example` nach `.env` kopieren, `MELTSTOCK_IMAGE_TAG` auf einen
+Versions-Tag wie `v0.1.0` setzen und starten:
+
+```sh
+docker compose pull
+docker compose up -d --no-build
+```
+
+`latest` ist der Standard. Zum Bauen aus dem lokalen Checkout stattdessen
+`docker compose up -d --build` verwenden. Die Images enthalten nur die
+Dienste; der aktive Katalog-Snapshot und seine Indexdateien müssen weiterhin
+auf dem Dockerhost vorhanden sein. GitHub legt neu veröffentlichte Container-Pakete zunächst privat an. Für
+öffentlichen Abruf müssen die Pakete `meltstock-web`, `meltstock-materials`
+und `meltstock-inventory` nach dem ersten Workflow-Lauf
+unter **Packages → Package settings → Change visibility → Public** freigegeben
+werden. Diese Umstellung auf öffentlich ist bei GitHub nicht rückgängig zu machen.
+
+Das ausgewählte Katalog-Overlay sowie der aktive Katalog-Snapshot samt
+erzeugten Indexdateien müssen auf dem Dockerhost vorhanden sein. Das öffentliche
 Stammzertifikat kann mit folgendem Befehl exportiert und anschließend auf dem
 Smartphone als vertrauenswürdige Zertifizierungsstelle installiert werden:
 

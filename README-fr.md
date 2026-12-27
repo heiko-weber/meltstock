@@ -89,11 +89,29 @@ et le port peuvent être modifiés dans `.env`. Caddy fournit également un acc�
 HTTPS à l'aide d'une autorité de certification locale. L'adresse HTTPS et son
 port sont eux aussi configurables.
 
-Pour le déploiement, copiez `.env.example` vers `.env`. L'overlay du catalogue
-sélectionné, le snapshot actif et ses fichiers d'index générés doivent être
-présents sur l'hôte Docker. Exportez le certificat racine public avec la
-commande ci-dessous, puis installez-le sur le téléphone comme autorité de
-certification de confiance :
+Les trois conteneurs MeltStock sont publiés sur GitHub Container Registry
+(GHCR) à chaque tag de version correspondant à `v*`. Pour utiliser les images
+préconstruites, copiez `.env.example` vers `.env`, définissez
+`MELTSTOCK_IMAGE_TAG` sur un tag comme `v0.1.0`, puis démarrez les services :
+
+```sh
+docker compose pull
+docker compose up -d --no-build
+```
+
+`latest` est utilisé par défaut. Pour construire les images depuis le checkout
+local, utilisez plutôt `docker compose up -d --build`. Les images ne contiennent
+que les services ; le snapshot actif du catalogue et ses index doivent toujours
+être présents sur l'hôte Docker. GitHub crée d'abord les nouveaux packages de
+conteneurs comme privés. Pour autoriser les téléchargements publics, après le
+premier workflow, passez `meltstock-web`, `meltstock-materials` et
+`meltstock-inventory` à **Packages → Package settings → Change visibility →
+Public**. GitHub ne permet pas de rendre privé un package déjà public.
+
+L'overlay du catalogue sélectionné, le snapshot actif et ses fichiers d'index
+générés doivent être présents sur l'hôte Docker. Exportez le certificat racine
+public avec la commande ci-dessous, puis installez-le sur le téléphone comme
+autorité de certification de confiance :
 
 ```sh
 docker compose cp https:/data/caddy/pki/authorities/local/root.crt ./meltstock-root-ca.crt
